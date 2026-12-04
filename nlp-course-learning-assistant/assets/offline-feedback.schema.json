@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Offline step feedback configuration v1",
+  "$ref": "#/$defs/feedback",
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "branch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "message"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "status": { "enum": ["correct", "retry"] },
+        "message": { "$ref": "#/$defs/text" },
+        "hint": { "$ref": "#/$defs/text" },
+        "label": { "$ref": "#/$defs/text" },
+        "answers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } }
+      }
+    },
+    "feedback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "branches"],
+      "properties": {
+        "mode": { "enum": ["choice", "text"] },
+        "fallback": { "$ref": "#/$defs/text" },
+        "branches": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/branch" },
+          "allOf": [
+            { "contains": { "properties": { "status": { "const": "correct" } } } },
+            { "contains": { "properties": { "status": { "const": "retry" } } } }
+          ]
+        }
+      },
+      "if": { "properties": { "mode": { "const": "choice" } } },
+      "then": {
+        "not": { "required": ["fallback"] },
+        "properties": {
+          "branches": { "items": { "required": ["label"], "not": { "required": ["answers"] } } }
+        }
+      },
+      "else": {
+        "properties": {
+          "branches": { "items": { "required": ["answers"], "not": { "required": ["label"] } } }
+        }
+      }
+    }
+  }
+}

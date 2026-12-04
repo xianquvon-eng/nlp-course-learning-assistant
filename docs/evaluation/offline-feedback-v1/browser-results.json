@@ -1,0 +1,44 @@
+{
+  "browser": "Chrome 158.0.8127.108",
+  "local_file_offline": true,
+  "playwright": "1.65.3",
+  "cases_sha256": "7ffa1091575e39d02921379960173c1d2f4660b4f3e547b7b9294932ea468852",
+  "cases": 24,
+  "topics": {
+    "bigram": 3,
+    "embedding": 3,
+    "mask": 3,
+    "shape": 3,
+    "ner": 3,
+    "viterbi": 3,
+    "tfidf": 3,
+    "retrieval": 3
+  },
+  "phases": {
+    "step": 16,
+    "entry": 8
+  },
+  "baseline_v2.3.1": {
+    "interactive_cases": 0,
+    "static_cases": 24,
+    "legacy_layouts": 4
+  },
+  "current": {
+    "interactive_cases": 24,
+    "correct_to_next_and_back": 24,
+    "answer_attempts": 143,
+    "outcomes": {
+      "empty": 24,
+      "retry": 58,
+      "correct": 45,
+      "unrecognized": 16
+    },
+    "legacy_layouts": 4
+  },
+  "mobile_skip_keyboard_reload_modes": [
+    "text",
+    "choice"
+  ],
+  "page_errors": 0,
+  "external_requests": 0
+}

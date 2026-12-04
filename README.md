@@ -2,7 +2,7 @@
 
 用 Codex 把 NLP 课上的卡点变成一个能马上做的动作。你可以从作业题面挑出第一步，把听懂的概念练到会用，也可以按考试范围做一次自测。带练时，先写你的判断，再看提示和错因。换一道题后，练习自己找切入点。
 
-[下载 v2.3.1](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/v2.3.1) · [版本改进](CHANGELOG.md) · [补充来源索引](nlp-course-learning-assistant/references/source-index.md)
+[下载 v2.4.0](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/v2.4.0) · [下载 Bigram 离线示例](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/download/v2.4.0/bigram-offline-feedback.html) · [版本改进](CHANGELOG.md)
 
 ![松绿色底上的三组学习贴纸：放大镜读线索、铅笔写第一步、交换卡片练变式](assets/readme-study-stickers.webp)
 
@@ -41,9 +41,11 @@
 
 在另外六道冻结的新题上，同一模型配置的盲评记录为 **v2.3.1 36/36，裸模型 34/36，逐题 2 胜 4 平**。分差来自核对题面依据，以及让学生自己判断如何纠错。这轮检查的是引导回复。 [迁移验收和 App 数据契约](docs/evaluation/novel-transfer-v1/README.md)
 
+v2.4.0 的断网浏览器对照覆盖 **8 个主题、24 道题、143 次作答**。v2.3.1 有 24 道静态核对题。v2.4.0 的 24 题可按作答给反馈，143 次提交的状态全部符合预期。学生可修改后重试、按需再看一个提示，也可以主动核对或跳过。 [离线错因反馈验收](docs/evaluation/offline-feedback-v1/README.md)
+
 ## 第一次使用
 
-1. 到发布页下载 **`nlp-course-learning-assistant-v2.3.1-package.zip`** 并解压。也可以使用课程方分发的同一 ZIP。
+1. 到发布页下载 **`nlp-course-learning-assistant-v2.4.0-package.zip`** 并解压。也可以使用课程方分发的同一 ZIP。
 2. 把解压后的 **`nlp-course-learning-assistant/`** 文件夹完整复制到你的课程项目的 **`.agents/skills/`**。目录还没有时，按下列层级创建。
 3. 在 Codex 中打开这个课程项目，开始一个新对话。发送下方的示例。在 Codex CLI 或 IDE 扩展中，也可以用 `/skills` 列出技能，或输入 `$` 选择。
 
@@ -82,6 +84,7 @@ $nlp-course-learning-assistant
 | 还没下手 | 「先让我圈一条有用的信息，等我写完再继续。」 |
 | 已经做了一部分 | 「我写到这里了：[粘贴你的计数或算式]。帮我看哪一步该继续。」 |
 | 卡住了 | 「我不确定分母该用哪一行。先给我一个提示，我想自己算。」 |
+| 断网练习 | 「给我一份能断网做的 Bigram HTML。分母填错时先告诉我查哪条条件，让我重算。」 |
 | 这一步会了 | 「跳到新题。先让我写‘我看到 ___，所以第一步 ___，因为 ___’。」 |
 | 做完想核对 | 「按我的作答指出第一个需要改的地方，再给我完整解析。」 |
 
@@ -123,4 +126,4 @@ $nlp-course-learning-assistant
 
 ## 了解版本
 
-v2.3.1 的变式先让你独立写出题面线索和第一步，下一步才展开后续任务。[逐版改进与已有验证](CHANGELOG.md) · [历史文件索引](history/README.md)
+变式先让你独立写出题面线索和第一步，后续任务单独展开。v2.4.0 支持给可判定的离线短答和选择配置按错因提示。 [逐版改进与已有验证](CHANGELOG.md) · [历史文件索引](history/README.md)

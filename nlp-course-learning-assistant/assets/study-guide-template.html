@@ -247,9 +247,26 @@
     .guided-steps { margin-block: 12px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 8px; background: white; }
     .step-count { margin-bottom: 3px; font-size: .8rem; color: var(--muted); }
     .step-controls { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-    .step-controls button { padding: 4px 10px; border: 1px solid var(--blue); border-radius: 6px; background: white; color: var(--blue); font: inherit; font-size: .84rem; cursor: pointer; }
-    .step-controls button:enabled:hover { background: #edf1ff; }
+    .step-controls button, .step-feedback button { padding: 4px 10px; border: 1px solid var(--blue); border-radius: 6px; background: white; color: var(--blue); font: inherit; font-size: .84rem; cursor: pointer; }
+    .step-controls button:enabled:hover, .step-feedback button:hover { background: #edf1ff; }
     .step-controls button:disabled { border-color: var(--border); color: var(--muted); cursor: default; }
+    .step-controls .step-skip { border-color: transparent; text-decoration: underline; text-underline-offset: .2em; }
+    .step-feedback { display: grid; gap: 8px; justify-items: start; margin-top: 9px; }
+    .feedback-choices { display: grid; gap: 4px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .feedback-choices legend, .feedback-input { font-size: .87rem; font-weight: 650; }
+    .feedback-choices label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+    .feedback-choices input { flex: none; margin: 0; accent-color: var(--blue); }
+    .feedback-choice-text { overflow-wrap: anywhere; }
+    .feedback-input { display: grid; gap: 4px; width: min(100%, 24rem); }
+    .feedback-input input { min-width: 0; width: 100%; padding: 6px 8px; border: 1px solid #8493ad; border-radius: 6px; font: inherit; font-weight: 400; color: var(--ink); }
+    .feedback-extra:empty { display: none; }
+    .feedback-status { width: 100%; font-size: .87rem; }
+    .feedback-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .feedback-status:not(:empty) { padding: 6px 9px; border-left: 3px solid #8094d4; background: #f0f4fb; }
+    [data-feedback-status="correct"] .feedback-status { border-color: #568768; background: #edf6ee; }
+    [data-feedback-status="retry"] .feedback-status { border-color: #9d6a24; background: #fff5e6; }
+    .feedback-hint summary { color: var(--blue); font-size: .86rem; font-weight: 650; }
+    .feedback-hint p { margin: 4px 0 0 14px; }
     .transfer { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 10px; }
     .theory { margin-top: 14px; }
     .theory > summary { cursor: pointer; color: var(--blue); font-weight: 650; }
@@ -324,6 +341,7 @@
     examples 的 label 标明「改编自课程练习」或「基于课件自编」等来源。
     带练可用 steps（prompt、可选 hint、check）、strategy 和 transfer（question、answer）。
     transfer.entry（prompt、可选 hint、check、next）可先展示独立起手，再显示后续任务。
+    steps 和 transfer.entry 可用 feedback 按作答提供错因提示。
     furtherReading 可省略。链接填写核验过的 HTTPS 地址与阅读建议。
     作业指南可填 flow。它是按顺序排列的字符串数组，说明每一步和适用的分支。
     没有足够依据的知识点可写在 limitations 里。插入 JSON 时将小于号写为 \u003c。
@@ -377,6 +395,8 @@
   </script>
 
   <script>
+    /*__OFFLINE_FEEDBACK_ENGINE__*/
+
     const guide = JSON.parse(document.getElementById("guide-data").textContent);
     const topics = guide.sections.flatMap(section => section.topics);
     const storageKey = "nlp-study-guide:" + guide.id;
@@ -430,6 +450,74 @@
       return reveals;
     }
 
+    function renderStepFeedback(feedback, updateNavigation) {
+      const form = element("form", null, "step-feedback");
+      const status = element("p", null, "feedback-status");
+      const extra = element("div", null, "feedback-extra");
+      const submit = element("button", "检查这一步");
+      let skipped = false;
+
+      form.dataset.feedbackMode = feedback.mode;
+      form.dataset.feedbackStatus = "idle";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-atomic", "true");
+      submit.type = "submit";
+
+      if (feedback.mode === "choice") {
+        const group = element("fieldset", null, "feedback-choices");
+        group.append(element("legend", "选出你的判断"));
+        for (const branch of feedback.branches) {
+          const label = element("label");
+          const choice = element("input");
+          choice.type = "radio";
+          choice.name = "answer";
+          choice.value = branch.id;
+          label.append(choice, element("span", branch.label, "feedback-choice-text"));
+          group.append(label);
+        }
+        form.append(group);
+      } else {
+        const label = element("label", "输入这一步的答案", "feedback-input");
+        const input = element("input");
+        input.type = "text";
+        input.name = "answer";
+        input.autocomplete = "off";
+        input.autocapitalize = "off";
+        input.spellcheck = false;
+        label.append(input);
+        form.append(label);
+      }
+      form.append(submit, status, extra);
+
+      function showResult(result) {
+        form.dataset.feedbackStatus = result?.status ?? "idle";
+        if (result?.branchId) form.dataset.feedbackBranch = result.branchId;
+        else delete form.dataset.feedbackBranch;
+        status.textContent = result?.message ?? "";
+        extra.replaceChildren();
+        if (result?.hint) {
+          const hint = element("details", null, "feedback-hint");
+          hint.append(element("summary", "再看一个提示"), element("p", result.hint));
+          extra.append(hint);
+        }
+        skipped = false;
+        updateNavigation();
+      }
+
+      form.addEventListener("input", () => showResult(null));
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const answer = new FormData(form).get("answer") ?? "";
+        showResult(evaluateOfflineFeedback(feedback, answer));
+      });
+
+      return {
+        form,
+        canContinue: () => skipped || form.dataset.feedbackStatus === "correct",
+        skip: () => { skipped = true; }
+      };
+    }
+
     function renderSteps(steps) {
       const guideSteps = element("div", null, "guided-steps");
       const count = element("p", null, "step-count");
@@ -438,28 +526,45 @@
         const panel = element("div");
         const prompt = element("p", step.prompt);
         prompt.tabIndex = -1;
-        panel.append(prompt, renderReveals([["这一步的提示", step.hint], ["核对这一步", step.check]]));
-        return panel;
+        panel.append(prompt);
+        const feedback = step.feedback ? renderStepFeedback(step.feedback, updateNavigation) : null;
+        if (feedback) panel.append(feedback.form);
+        panel.append(renderReveals([["这一步的提示", step.hint], ["核对这一步", step.check]]));
+        return { panel, prompt, feedback };
       });
       const controls = element("div", null, "step-controls");
-      const back = element("button", "上一步");
-      const next = element("button", "下一步");
-      back.type = next.type = "button";
+      const back = element("button", "上一步", "step-back");
+      const next = element("button", "下一步", "step-next");
+      const skip = element("button", "跳过本步", "step-skip");
+      back.type = next.type = skip.type = "button";
       let index = 0;
+
+      function updateNavigation() {
+        const atEnd = index === panels.length - 1;
+        const feedback = panels[index].feedback;
+        const waitingForAnswer = feedback && !feedback.canContinue();
+        back.disabled = index === 0;
+        next.disabled = atEnd || Boolean(waitingForAnswer);
+        skip.hidden = atEnd || !waitingForAnswer;
+      }
 
       function showStep(target, focusPrompt) {
         index = target;
-        panels.forEach((panel, position) => { panel.hidden = position !== index; });
+        panels.forEach(({ panel }, position) => { panel.hidden = position !== index; });
         count.textContent = "第 " + (index + 1) + " 步，共 " + panels.length + " 步";
-        back.disabled = index === 0;
-        next.disabled = index === panels.length - 1;
-        if (focusPrompt) panels[index].firstElementChild.focus();
+        updateNavigation();
+        if (focusPrompt) panels[index].prompt.focus();
       }
 
       back.addEventListener("click", () => showStep(index - 1, true));
       next.addEventListener("click", () => showStep(index + 1, true));
+      skip.addEventListener("click", () => {
+        panels[index].feedback.skip();
+        showStep(index + 1, true);
+      });
       controls.append(back, next);
-      guideSteps.append(count, ...panels);
+      if (panels.slice(0, -1).some(({ feedback }) => feedback)) controls.append(skip);
+      guideSteps.append(count, ...panels.map(({ panel }) => panel));
       if (panels.length > 1) guideSteps.append(controls);
       showStep(0, false);
       return guideSteps;
@@ -511,7 +616,7 @@
       summary.append(intro, toggle);
 
       const body = element("div", null, "body");
-      const guided = topic.examples.some(example => example.steps?.length);
+      const guided = topic.examples.some(example => example.steps?.length || example.transfer?.entry?.feedback);
       const theory = guided ? element("details", null, "theory") : element("div");
       const explanation = element("div", null, "explanations");
       explanation.append(...topic.explanation.map(paragraph => element("p", paragraph)));
