@@ -4,6 +4,8 @@
 
 [下载 v2.3.1](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/v2.3.1) · [版本改进](CHANGELOG.md) · [补充来源索引](nlp-course-learning-assistant/references/source-index.md)
 
+![松绿色底上的三组学习贴纸：放大镜读线索、铅笔写第一步、交换卡片练变式](assets/readme-study-stickers.webp)
+
 ## 第一次使用
 
 1. 到发布页下载 **`nlp-course-learning-assistant-v2.3.1-package.zip`** 并解压。使用有仓库访问权限的 GitHub 账号，也可以使用课程方分发的同一 ZIP。
