@@ -1,0 +1,96 @@
+[
+  {
+    "name": "with_entry",
+    "pass": true,
+    "rc": 0,
+    "ms": 56.0,
+    "detail": "with_entry.html · 5 分钟"
+  },
+  {
+    "name": "without_entry",
+    "pass": true,
+    "rc": 0,
+    "ms": 52.3,
+    "detail": "without_entry.html · 5 分钟"
+  },
+  {
+    "name": "under_budget",
+    "pass": true,
+    "rc": 1,
+    "ms": 32.9,
+    "detail": "渲染失败：学习步骤共 5 分钟，超过 4 分钟"
+  },
+  {
+    "name": "nonpositive_budget",
+    "pass": true,
+    "rc": 1,
+    "ms": 32.2,
+    "detail": "渲染失败：学习时限须为正整数"
+  },
+  {
+    "name": "duplicate_id",
+    "pass": true,
+    "rc": 1,
+    "ms": 38.4,
+    "detail": "渲染失败：重复或保留的 ID 'stage'"
+  },
+  {
+    "name": "reserved_id",
+    "pass": true,
+    "rc": 1,
+    "ms": 34.9,
+    "detail": "渲染失败：重复或保留的 ID 'app'"
+  },
+  {
+    "name": "invalid_entry",
+    "pass": true,
+    "rc": 1,
+    "ms": 35.0,
+    "detail": "渲染失败：topic 的 transfer.entry 须填写 prompt、check 和 next"
+  },
+  {
+    "name": "invalid_hint",
+    "pass": true,
+    "rc": 1,
+    "ms": 36.0,
+    "detail": "渲染失败：topic 的 transfer.entry.hint 须为非空文本"
+  },
+  {
+    "name": "invalid_step",
+    "pass": true,
+    "rc": 1,
+    "ms": 31.4,
+    "detail": "渲染失败：topic 第 1 步须填写 prompt 和 check"
+  },
+  {
+    "name": "foreign_reference",
+    "pass": true,
+    "rc": 1,
+    "ms": 34.1,
+    "detail": "渲染失败：topic 引用未登记的资料 unknown"
+  },
+  {
+    "name": "missing_answer",
+    "pass": true,
+    "rc": 1,
+    "ms": 33.1,
+    "detail": "渲染失败：topic 的练习缺少题目或答案"
+  },
+  {
+    "name": "escape",
+    "pass": true,
+    "rc": 0,
+    "ms": 35.4,
+    "detail": "escape.html · 5 分钟"
+  },
+  {
+    "name": "with_entry_script_syntax",
+    "pass": true,
+    "rc": 0
+  },
+  {
+    "name": "without_entry_script_syntax",
+    "pass": true,
+    "rc": 0
+  }
+]

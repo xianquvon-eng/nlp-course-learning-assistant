@@ -1,0 +1,98 @@
+{
+  "checks": [
+    {
+      "name": "with_entry 初始不泄露完整解答",
+      "pass": true
+    },
+    {
+      "name": "with_entry 首答入口符合配置",
+      "pass": true
+    },
+    {
+      "name": "with_entry 后续任务首屏隐藏",
+      "pass": true
+    },
+    {
+      "name": "上一步首屏被禁用",
+      "pass": true
+    },
+    {
+      "name": "轻提示按需展开且不揭晓答案",
+      "pass": true
+    },
+    {
+      "name": "起手可独立核对，不必看整题答案",
+      "pass": true
+    },
+    {
+      "name": "点击下一步只显示后续计算",
+      "pass": true
+    },
+    {
+      "name": "焦点移到下一步题干",
+      "pass": true
+    },
+    {
+      "name": "第二步核对能揭开完整答案",
+      "pass": true
+    },
+    {
+      "name": "回退后完整答案再次不可见",
+      "pass": true
+    },
+    {
+      "name": "with_entry 进度即时更新",
+      "pass": true
+    },
+    {
+      "name": "with_entry 离线刷新恢复进度",
+      "pass": true
+    },
+    {
+      "name": "with_entry 无页面错误或外网请求",
+      "pass": true
+    },
+    {
+      "name": "without_entry 初始不泄露完整解答",
+      "pass": true
+    },
+    {
+      "name": "without_entry 首答入口符合配置",
+      "pass": true
+    },
+    {
+      "name": "without_entry 后续任务首屏隐藏",
+      "pass": true
+    },
+    {
+      "name": "无首答阶段时直接显示完整答案",
+      "pass": true
+    },
+    {
+      "name": "without_entry 进度即时更新",
+      "pass": true
+    },
+    {
+      "name": "without_entry 离线刷新恢复进度",
+      "pass": true
+    },
+    {
+      "name": "without_entry 无页面错误或外网请求",
+      "pass": true
+    }
+  ],
+  "tracks": {
+    "with_entry": {
+      "initial_first_response": true,
+      "initial_next_task": false,
+      "initial_solution": false,
+      "clicks_to_full_answer_from_initial": 2
+    },
+    "without_entry": {
+      "initial_first_response": false,
+      "initial_next_task": false,
+      "initial_solution": false,
+      "clicks_to_full_answer_from_initial": 1
+    }
+  }
+}
