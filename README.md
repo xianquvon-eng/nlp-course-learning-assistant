@@ -39,9 +39,11 @@
 
 [看逐题结果与测试方法](docs/evaluation/v2.3.1/README.md) · [下载逐题评分 CSV](docs/evaluation/v2.3.1/scorecard.csv) · [看下一步 App 路线图](docs/app-roadmap.md)
 
+在另外六道冻结的新题上，同一模型配置的盲评记录为 **v2.3.1 36/36，裸模型 34/36，逐题 2 胜 4 平**。分差来自核对题面依据，以及让学生自己判断如何纠错。这轮检查的是引导回复。 [迁移验收和 App 数据契约](docs/evaluation/novel-transfer-v1/README.md)
+
 ## 第一次使用
 
-1. 到发布页下载 **`nlp-course-learning-assistant-v2.3.1-package.zip`** 并解压。使用有仓库访问权限的 GitHub 账号，也可以使用课程方分发的同一 ZIP。
+1. 到发布页下载 **`nlp-course-learning-assistant-v2.3.1-package.zip`** 并解压。也可以使用课程方分发的同一 ZIP。
 2. 把解压后的 **`nlp-course-learning-assistant/`** 文件夹完整复制到你的课程项目的 **`.agents/skills/`**。目录还没有时，按下列层级创建。
 3. 在 Codex 中打开这个课程项目，开始一个新对话。发送下方的示例。在 Codex CLI 或 IDE 扩展中，也可以用 `/skills` 列出技能，或输入 `$` 选择。
 

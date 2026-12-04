@@ -1,0 +1,40 @@
+{
+  "entry_view": {
+    "contract_version": "1.0.0",
+    "bank_id": "a9-app-demo",
+    "bank_version": "1.0.0",
+    "case_id": "bigram-demo-01",
+    "stage": "entry",
+    "title": "从同一个前词开始",
+    "minutes": 3,
+    "stem": "固定前词为「开始」，候选后继为「学习」「休息」「讨论」，相邻计数依次为 2、0、1。每个后继的计数加一次后重新归一化。",
+    "goal": "给出三个后继的概率，并核对总和。",
+    "prompt": "先写出哪条线索决定了你要核对的计数范围，再说出第一步和理由。"
+  },
+  "entry_attempt": {
+    "contract_version": "1.0.0",
+    "bank_id": "a9-app-demo",
+    "bank_version": "1.0.0",
+    "case_id": "bigram-demo-01",
+    "stage": "entry",
+    "answer": {
+      "cue": "前词固定为「开始」，题面列出了三个候选后继。",
+      "first_move": "把三个候选后继和原始计数排成一行。",
+      "reason": "后面的归一化针对同一个前词，零计数的后继也在候选范围内。"
+    },
+    "elapsed_ms": 28000,
+    "hints_used": 0
+  },
+  "solve_view": {
+    "contract_version": "1.0.0",
+    "bank_id": "a9-app-demo",
+    "bank_version": "1.0.0",
+    "case_id": "bigram-demo-01",
+    "stage": "solve",
+    "title": "从同一个前词开始",
+    "minutes": 3,
+    "stem": "固定前词为「开始」，候选后继为「学习」「休息」「讨论」，相邻计数依次为 2、0、1。每个后继的计数加一次后重新归一化。",
+    "goal": "给出三个后继的概率，并核对总和。",
+    "prompt": "写出处理后的每项计数和新的总计数，再算概率与概率之和。"
+  }
+}
