@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>NLP 课程学习指南</title>
+  <style>
+    :root {
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      color: #182446;
+      background: #f3f5fa;
+      line-height: 1.65;
+      --ink: #182446;
+      --muted: #52617e;
+      --blue: #294ac2;
+      --border: #dce2ef;
+      --panel: #fff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: var(--blue); text-underline-offset: .21em; }
+    :focus-visible { outline: 3px solid #4772f1; outline-offset: 4px; }
+    h1, h2, h3, p { margin: 0; }
+    ul, ol { margin: 0; }
+    [id] { scroll-margin-top: 24px; }
+
+    .skip { position: absolute; top: 8px; left: 12px; z-index: 2; transform: translateY(-150%); }
+    .skip:focus { transform: none; padding: 8px 14px; background: white; }
+    .bar { background: white; border-bottom: 1px solid var(--border); }
+    .bar-inner {
+      max-width: 1256px;
+      min-height: 72px;
+      margin: auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: .92rem;
+    }
+
+    .brand {
+      display: grid;
+      place-items: center;
+      width: 37px;
+      height: 37px;
+      border-radius: 11px;
+      background: #253ca0;
+      color: white;
+      font-size: .72rem;
+      letter-spacing: .045em;
+    }
+
+    .layout {
+      max-width: 1256px;
+      margin: auto;
+      padding: 32px 32px 56px;
+      display: grid;
+      grid-template-columns: 228px minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      padding: 22px 16px 19px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel);
+      min-width: 0;
+    }
+
+    .sidebar h2 { padding: 0 8px; font-size: .95rem; }
+    .navigation { display: grid; gap: 4px; list-style: none; padding: 11px 0 0; }
+    .navigation a {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 8px;
+      border-radius: 8px;
+      color: var(--ink);
+      font-size: .88rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .navigation a:hover, .navigation a[aria-current] { background: #edf1ff; color: var(--blue); }
+    .navigation .time { flex: none; font-size: .75rem; }
+    .progress-box { margin: 18px 8px 0; padding-top: 14px; border-top: 1px solid var(--border); }
+    .progress-label { display: flex; justify-content: space-between; gap: 8px; font-size: .78rem; }
+    progress {
+      display: block;
+      width: 100%;
+      height: 7px;
+      margin-top: 8px;
+      accent-color: #4267ec;
+      border: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #e9edf5;
+    }
+
+    progress::-webkit-progress-bar { background: #e9edf5; }
+    progress::-webkit-progress-value { background: #4267ec; }
+    progress::-moz-progress-bar { background: #4267ec; }
+
+    main { min-width: 0; }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 28px;
+      overflow: hidden;
+      padding: clamp(26px, 5vw, 48px);
+      border-radius: 20px;
+      background: linear-gradient(120deg, #1a2d77, #263fa7 67%, #3355c6);
+      color: white;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      opacity: .16;
+      background:
+        radial-gradient(ellipse at 94% 50%, #7399ff 0%, transparent 48%),
+        repeating-linear-gradient(129deg, transparent 0 32px, #b7ccff 33px 34px, transparent 35px 64px);
+      mask-image: linear-gradient(to right, transparent 40%, #000);
+    }
+
+    .context { color: #e0e8ff; font-size: .82rem; font-weight: 650; letter-spacing: .045em; }
+    .hero h1 {
+      margin-top: 7px;
+      font-size: clamp(2.1rem, 4.9vw, 4.05rem);
+      font-weight: 770;
+      line-height: 1.13;
+      letter-spacing: -.04em;
+    }
+
+    .hero .description { margin: 14px 0 20px; max-width: 36em; color: #eef2ff; }
+    .button {
+      display: inline-block;
+      padding: 8px 15px;
+      border-radius: 8px;
+      background: #fff;
+      color: #203b9f;
+      text-decoration: none;
+      font-size: .86rem;
+      font-weight: 750;
+    }
+
+    .button:hover { background: #e4ebff; }
+    .hero .stat {
+      min-width: 132px;
+      padding: 15px 19px;
+      border: 1px solid #8198ef;
+      border-radius: 14px;
+      background: #172c7933;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat strong { display: block; font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.12; }
+    .stat span { display: block; margin-top: 5px; font-size: .8rem; color: #e0e8ff; }
+    .section { margin-top: 28px; }
+    .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+    .section-title h2 { font-size: clamp(1.25rem, 2.7vw, 1.54rem); line-height: 1.3; }
+    .time, .section-description { color: var(--muted); }
+    .section-description { margin-top: 5px; font-size: .91rem; }
+    .section-title .time { white-space: nowrap; font-size: .8rem; }
+    .topics { display: grid; gap: 9px; margin-top: 12px; }
+
+    .topic {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--panel);
+      min-width: 0;
+    }
+
+    .topic[open] { border-color: #bdcaef; box-shadow: 0 6px 20px #233f8810; }
+    summary { cursor: pointer; }
+    .topic > summary {
+      list-style: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 17px;
+      border-radius: 12px;
+    }
+
+    .topic > summary::-webkit-details-marker { display: none; }
+    .topic > summary:hover { background: #f6f8ff; }
+    .topic .name { display: block; font-size: 1rem; font-weight: 750; }
+    .topic .preview { display: block; color: var(--muted); font-size: .84rem; }
+    .toggle {
+      width: 29px;
+      height: 29px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #edf1ff;
+      color: var(--blue);
+      font-size: 1.15rem;
+    }
+
+    .toggle::before { content: "+"; }
+    .topic[open] .toggle::before { content: "−"; }
+    .topic .body { margin: 0 17px; padding: 17px 0; border-top: 1px solid #e9edf6; }
+    .body h3 { margin-bottom: 5px; font-size: .91rem; }
+    .body p, .sources li { overflow-wrap: anywhere; }
+    .explanations { display: grid; gap: 8px; }
+    .formula {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      background: #f0f4fb;
+      color: #213976;
+      font-family: ui-monospace, "SF Mono", monospace;
+      font-size: .87rem;
+    }
+
+    .examples {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid #dce4ff;
+      border-radius: 10px;
+      background: #f6f8ff;
+    }
+
+    .example + .example { border-top: 1px solid #dce4ff; padding-top: 12px; }
+    .example .kind { color: var(--blue); }
+    .hints { display: flex; column-gap: 25px; flex-wrap: wrap; }
+    .hints details { padding-top: 7px; min-width: min(100%, 100px); }
+    .hints details[open] { flex-basis: 100%; }
+    .hints summary { color: var(--blue); width: fit-content; font-size: .86rem; font-weight: 650; }
+    .hints details p { margin: 4px 0 0 14px; }
+    .guided-steps { margin-block: 12px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 8px; background: white; }
+    .step-count { margin-bottom: 3px; font-size: .8rem; color: var(--muted); }
+    .step-controls { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .step-controls button { padding: 4px 10px; border: 1px solid var(--blue); border-radius: 6px; background: white; color: var(--blue); font: inherit; font-size: .84rem; cursor: pointer; }
+    .step-controls button:enabled:hover { background: #edf1ff; }
+    .step-controls button:disabled { border-color: var(--border); color: var(--muted); cursor: default; }
+    .transfer { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 10px; }
+    .theory { margin-top: 14px; }
+    .theory > summary { cursor: pointer; color: var(--blue); font-weight: 650; }
+    .theory[open] > summary { margin-bottom: 6px; }
+    .sources, .read-more { margin-top: 16px; }
+    .sources ul, .read-more ul { padding-left: 1.22em; font-size: .87rem; }
+    .sources li + li, .read-more li + li { margin-top: 4px; }
+    .location { color: var(--muted); }
+    .done {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #e9edf6;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: fit-content;
+      font-size: .86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .done input { width: 17px; height: 17px; margin: 0; accent-color: #294ac2; }
+    .finish { padding: 16px 17px; border: 1px solid var(--border); border-radius: 13px; background: #eaf0ff; }
+    .finish ul { margin-top: 9px; padding-left: 1.2em; }
+    .finish p { margin-top: 9px; color: var(--muted); font-size: .87rem; }
+    .flow { padding: 16px 17px; border: 1px solid var(--border); border-radius: 13px; background: var(--panel); }
+    .flow ol { display: grid; gap: 8px; margin-top: 10px; padding-left: 1.65em; }
+    .flow li { padding: 6px 10px; border-left: 3px solid #9eb0ec; background: #f3f6ff; }
+    .error { margin: 24px; }
+
+    @media (max-width: 840px) {
+      .layout { grid-template-columns: 178px minmax(0, 1fr); gap: 14px; padding: 20px 16px 42px; }
+      .bar-inner { padding: 0 16px; min-height: 62px; }
+      .sidebar { padding: 15px 9px; top: 16px; }
+      .hero { gap: 15px; }
+      .hero .stat { min-width: 0; padding: 11px; }
+    }
+
+    @media (max-width: 640px) {
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 13px; padding-top: 13px; }
+      .sidebar { position: static; }
+      .navigation { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+      .progress-box { margin-top: 8px; padding-top: 8px; }
+      .hero { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+      .hero .stat { display: flex; gap: 8px; align-items: baseline; padding: 4px 10px; }
+      .stat strong { font-size: 1.3rem; }
+      .stat span { margin: 0; }
+      .hero .description { margin-bottom: 13px; }
+      .topic > summary { padding-left: 13px; padding-right: 13px; }
+      .topic .body { margin: 0 13px; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#guide">跳到学习内容</a>
+  <header class="bar">
+    <div class="bar-inner"><span class="brand" aria-hidden="true">NLP</span> NLP 课程学习指南</div>
+  </header>
+  <noscript><p class="error">开启 JavaScript 后即可查看交互式学习指南。</p></noscript>
+  <div class="layout" id="app"></div>
+
+  <!--
+    生成新指南时替换下方 guide-data JSON。
+    id 在不同指南间保持唯一。sections 内的 id、topics 内的 id 全页唯一，minutes 为正整数。
+    每个知识点填写 explanation、至少一道 examples 和至少一条 references。
+    课程引用通过 source 关联 materials。location 写实际位置。PDF 可额外填从 1 开始的 page。
+    可点击的本地资料用 HTML 文件旁的相对路径。没有可用路径时可省略 href。
+    examples 的 label 标明「改编自课程练习」或「基于课件自编」等来源。
+    带练可用 steps（prompt、可选 hint、check）、strategy 和 transfer（question、answer）。
+    transfer.entry（prompt、可选 hint、check、next）可先展示独立起手，再显示后续任务。
+    furtherReading 可省略。链接填写核验过的 HTTPS 地址与阅读建议。
+    作业指南可填 flow。它是按顺序排列的字符串数组，说明每一步和适用的分支。
+    没有足够依据的知识点可写在 limitations 里。插入 JSON 时将小于号写为 \u003c。
+  -->
+  <script type="application/json" id="guide-data">
+  {
+  "id": "replace-with-guide-id",
+  "context": "NLP 课程",
+  "title": "课程学习建议模板",
+  "goal": "生成指南时在这里填写学生的学习目标。",
+  "materials": {
+    "slide": {
+      "title": "课程资料文件名"
+    }
+  },
+  "sections": [
+    {
+      "id": "section",
+      "title": "学习板块",
+      "summary": "填写这一板块的目标和学习顺序。",
+      "topics": [
+        {
+          "id": "topic",
+          "title": "知识点",
+          "preview": "填写该知识点要解决的问题。",
+          "minutes": 10,
+          "explanation": [
+            "依据学生提供的课程资料填写讲解。"
+          ],
+          "examples": [
+            {
+              "label": "例题",
+              "question": "填写对应知识点的练习。",
+              "answer": "填写可展开的解析。"
+            }
+          ],
+          "references": [
+            {
+              "source": "slide",
+              "location": "填写页码、幻灯片编号或章节"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    "填写学习完成后的自查标准。"
+  ]
+}
+  </script>
+
+  <script>
+    const guide = JSON.parse(document.getElementById("guide-data").textContent);
+    const topics = guide.sections.flatMap(section => section.topics);
+    const storageKey = "nlp-study-guide:" + guide.id;
+    let completed = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+      if (Array.isArray(saved)) {
+        completed = new Set(saved.filter(id => topics.some(topic => topic.id === id)));
+      }
+    } catch {
+      // Some browsers restrict storage for local HTML files.
+    }
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text != null) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function link(text, href, newTab = false) {
+      const node = element("a", text);
+      node.href = href;
+      if (newTab) {
+        node.target = "_blank";
+        node.rel = "noopener noreferrer";
+      }
+      return node;
+    }
+
+    function sourceEntry(reference) {
+      const material = guide.materials[reference.source];
+      const entry = element("li");
+      const local = material.href ? new URL(material.href, document.baseURI) : null;
+      if (local && reference.page) local.hash = "page=" + reference.page;
+      const label = local && ["file:", "https:", "http:"].includes(local.protocol)
+        ? link(material.title, local.href, true)
+        : element("span", material.title);
+      entry.append(label, element("span", " · " + reference.location, "location"));
+      return entry;
+    }
+
+    function renderReveals(items) {
+      const reveals = element("div", null, "hints");
+      for (const [label, text] of items) {
+        if (!text) continue;
+        const detail = element("details");
+        detail.append(element("summary", label), element("p", text));
+        reveals.append(detail);
+      }
+      return reveals;
+    }
+
+    function renderSteps(steps) {
+      const guideSteps = element("div", null, "guided-steps");
+      const count = element("p", null, "step-count");
+      count.setAttribute("role", "status");
+      const panels = steps.map(step => {
+        const panel = element("div");
+        const prompt = element("p", step.prompt);
+        prompt.tabIndex = -1;
+        panel.append(prompt, renderReveals([["这一步的提示", step.hint], ["核对这一步", step.check]]));
+        return panel;
+      });
+      const controls = element("div", null, "step-controls");
+      const back = element("button", "上一步");
+      const next = element("button", "下一步");
+      back.type = next.type = "button";
+      let index = 0;
+
+      function showStep(target, focusPrompt) {
+        index = target;
+        panels.forEach((panel, position) => { panel.hidden = position !== index; });
+        count.textContent = "第 " + (index + 1) + " 步，共 " + panels.length + " 步";
+        back.disabled = index === 0;
+        next.disabled = index === panels.length - 1;
+        if (focusPrompt) panels[index].firstElementChild.focus();
+      }
+
+      back.addEventListener("click", () => showStep(index - 1, true));
+      next.addEventListener("click", () => showStep(index + 1, true));
+      controls.append(back, next);
+      guideSteps.append(count, ...panels);
+      if (panels.length > 1) guideSteps.append(controls);
+      showStep(0, false);
+      return guideSteps;
+    }
+
+    function renderExample(example) {
+      const exercise = element("div", null, "example");
+      exercise.append(element("h3", example.label, "kind"), element("p", example.question));
+      if (example.steps?.length) exercise.append(renderSteps(example.steps));
+      exercise.append(renderReveals([
+        ["查看提示", example.hint],
+        ["查看解析", example.answer],
+        ["遇到同类题怎么起手", example.strategy]
+      ]));
+      if (example.transfer) {
+        const { question, answer, entry } = example.transfer;
+        const transfer = element("div", null, "transfer");
+        transfer.append(element("h3", "换一道，自己起手"), element("p", question));
+        if (entry) {
+          transfer.append(renderSteps([entry, { prompt: entry.next, check: answer }]));
+        } else {
+          transfer.append(renderReveals([["核对变式", answer]]));
+        }
+        exercise.append(transfer);
+      }
+      return exercise;
+    }
+
+    const progress = element("progress");
+    progress.max = topics.length;
+    progress.setAttribute("aria-label", "知识点完成进度");
+    const count = element("span");
+    count.setAttribute("aria-live", "polite");
+    function showProgress() {
+      progress.value = completed.size;
+      count.textContent = completed.size + " / " + topics.length;
+    }
+
+    function renderTopic(topic) {
+      const details = element("details", null, "topic");
+      details.id = topic.id;
+      const summary = element("summary");
+      const intro = element("span");
+      const toggle = element("span", null, "toggle");
+      toggle.setAttribute("aria-hidden", "true");
+      const name = element("span", topic.title, "name");
+      name.append(element("span", " · " + minutes(topic.minutes), "time"));
+      intro.append(name, element("span", topic.preview, "preview"));
+      summary.append(intro, toggle);
+
+      const body = element("div", null, "body");
+      const guided = topic.examples.some(example => example.steps?.length);
+      const theory = guided ? element("details", null, "theory") : element("div");
+      const explanation = element("div", null, "explanations");
+      explanation.append(...topic.explanation.map(paragraph => element("p", paragraph)));
+      theory.append(element(guided ? "summary" : "h3", "课程讲解"), explanation);
+      if (topic.formula) theory.append(element("p", topic.formula, "formula"));
+
+      const examples = element("div", null, "examples");
+      examples.append(...topic.examples.map(renderExample));
+      body.append(...(guided ? [examples, theory] : [theory, examples]));
+
+      if (topic.references.length) {
+        const sources = element("div", null, "sources");
+        const sourceList = element("ul");
+        sourceList.append(...topic.references.map(sourceEntry));
+        sources.append(element("h3", "课程出处"), sourceList);
+        body.append(sources);
+      }
+
+      if (topic.furtherReading?.length) {
+        const readMore = element("div", null, "read-more");
+        const list = element("ul");
+        for (const resource of topic.furtherReading) {
+          const url = new URL(resource.href);
+          if (url.protocol !== "https:") continue;
+          const item = element("li");
+          item.append(link(resource.title, url.href, true), element("span", " · " + resource.detail, "location"));
+          list.append(item);
+        }
+        if (list.children.length) {
+          readMore.append(element("h3", "延伸阅读"), list);
+          body.append(readMore);
+        }
+      }
+
+      const done = element("label", null, "done");
+      const checkbox = element("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = completed.has(topic.id);
+      checkbox.setAttribute("aria-label", "已完成：" + topic.title);
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) completed.add(topic.id);
+        else completed.delete(topic.id);
+        try {
+          localStorage.setItem(storageKey, JSON.stringify([...completed]));
+        } catch {
+          // Progress still works in the current page when storage is restricted.
+        }
+        showProgress();
+      });
+      done.append(checkbox, "标记为已完成");
+      body.append(done);
+      details.append(summary, body);
+      return details;
+    }
+
+    function minutes(total) {
+      return total + " 分钟";
+    }
+
+    const sidebar = element("aside", null, "sidebar");
+    const nav = element("nav");
+    nav.setAttribute("aria-labelledby", "path-heading");
+    const navHeading = element("h2", "学习路线");
+    navHeading.id = "path-heading";
+    const navList = element("ol", null, "navigation");
+    const progressBox = element("div", null, "progress-box");
+    const progressLabel = element("div", null, "progress-label");
+    progressLabel.append(element("span", "已完成"), count);
+    progressBox.append(progressLabel, progress);
+    nav.append(navHeading, navList);
+    sidebar.append(nav, progressBox);
+
+    const main = element("main");
+    main.id = "guide";
+    main.tabIndex = -1;
+    const hero = element("div", null, "hero");
+    const heroText = element("div");
+    const start = link("开始学习 ↓", "#" + topics[0].id);
+    start.className = "button";
+    const hours = element("div", null, "stat");
+    hours.append(element("strong", String(topics.reduce((total, topic) => total + topic.minutes, 0))), element("span", "分钟建议用时"));
+    heroText.append(element("p", guide.context, "context"), element("h1", guide.title), element("p", guide.goal, "description"), start);
+    hero.append(heroText, hours);
+    main.append(hero);
+    document.title = guide.title + " · NLP 课程学习指南";
+
+    if (guide.flow?.length) {
+      const flow = element("section", null, "section flow");
+      flow.append(element("h2", "执行流程"));
+      const steps = element("ol");
+      steps.append(...guide.flow.map(step => element("li", step)));
+      flow.append(steps);
+      main.append(flow);
+    }
+
+    for (const section of guide.sections) {
+      const total = section.topics.reduce((sum, topic) => sum + topic.minutes, 0);
+      const navRow = element("li");
+      const navLink = link(section.title, "#" + section.id);
+      navLink.append(element("span", minutes(total), "time"));
+      navRow.append(navLink);
+      navList.append(navRow);
+
+      const group = element("section", null, "section");
+      group.id = section.id;
+      const titleRow = element("div", null, "section-title");
+      titleRow.append(element("h2", section.title), element("span", minutes(total), "time"));
+      const list = element("div", null, "topics");
+      list.append(...section.topics.map(renderTopic));
+      group.append(titleRow, element("p", section.summary, "section-description"), list);
+      main.append(group);
+    }
+
+    const finish = element("section", null, "section finish");
+    finish.id = "checklist";
+    finish.append(element("h2", "学完后自查"));
+    const checklist = element("ul");
+    checklist.append(...guide.checklist.map(item => element("li", item)));
+    finish.append(checklist);
+    if (guide.limitations) finish.append(element("p", guide.limitations));
+    main.append(finish);
+
+    document.getElementById("app").append(sidebar, main);
+    showProgress();
+
+    function navigateToHash() {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target?.matches("details.topic")) target.open = true;
+      const section = target?.closest(".section");
+      for (const navLink of navList.querySelectorAll("a")) {
+        if (section && navLink.hash === "#" + section.id) navLink.setAttribute("aria-current", "location");
+        else navLink.removeAttribute("aria-current");
+      }
+    }
+
+    window.addEventListener("hashchange", navigateToHash);
+    navigateToHash();
+    start.addEventListener("click", () => {
+      document.getElementById(topics[0].id).open = true;
+    });
+  </script>
+</body>
+</html>
