@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "NLPpro",
+  "short_name": "NLPpro",
+  "description": "练 Bigram 的第一步，按错因重答，再独立完成变式。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e8dbba",
+  "theme_color": "#2e261a",
+  "icons": [
+    {"src": "icons/nlppro-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/nlppro-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

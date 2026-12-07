@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2e261a">
+  <meta name="description" content="NLPpro 的 Bigram 带练。独立作答，按需获取提示，再换一道题检验你的方法。">
+  <title>NLPpro · Bigram 带练</title>
+  <link rel="icon" href="icons/nlppro-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/nlppro-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/answer-equivalence.js"></script>
+  <script defer src="vendor/offline-feedback.js"></script>
+  <script defer src="practice-bank.js"></script>
+  <script defer src="practice.js"></script>
+  <script defer src="ui.js"></script>
+  <script defer src="register-sw.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到当前练习</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="wordmark"><img src="icons/nlppro-192.png" width="38" height="38" alt="">NLPpro</div>
+      <a class="source-link" href="https://github.com/xianquvon-eng/nlp-course-learning-assistant/tree/main/app">GitHub 源码</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="rail" aria-label="练习题组">
+      <div class="rail-top">
+        <h2>练习题组</h2>
+        <button type="button" class="picker-toggle" id="picker-toggle" aria-expanded="false" aria-controls="pair-nav">切换题组</button>
+      </div>
+      <nav class="pair-nav" id="pair-nav" aria-label="选择练习题组"></nav>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <div class="intro">
+        <img class="intro-art" src="art/study-nook.png" alt="" width="2172" height="724" fetchpriority="high">
+        <div class="intro-copy">
+          <h1>Bigram 带练</h1>
+          <p id="pair-focus"></p>
+        </div>
+      </div>
+      <ol class="stage-list" id="stage-list" aria-label="当前题组进度">
+        <li data-stage="practice">原题</li>
+        <li data-stage="transfer">变式</li>
+        <li data-stage="review">复盘</li>
+      </ol>
+      <noscript><p class="notice">开启 JavaScript 后可以填写答案和核对。</p></noscript>
+      <p id="startup-error" class="notice" role="alert" hidden>练习有文件未加载。请从发布页下载完整版本，解压后打开。</p>
+      <p id="announcement" class="visually-hidden" role="status" aria-atomic="true"></p>
+
+      <section class="panel" id="exercise" aria-labelledby="problem-title" hidden>
+        <h2 id="problem-title" tabindex="-1"></h2>
+        <p class="problem-context" id="problem-context"></p>
+        <div class="table-wrap" id="table-wrap">
+          <table id="count-table" class="count-table" aria-label="后继词计数"></table>
+        </div>
+
+        <form class="answer-form" id="answer-form">
+          <label class="answer-label" id="answer-label" for="answer-input"></label>
+          <div class="answer-row">
+            <input type="text" id="answer-input" name="answer" autocomplete="off" spellcheck="false" maxlength="128" aria-describedby="input-hint">
+            <button type="submit" class="button primary" id="submit-answer">检查作答</button>
+          </div>
+          <p class="subtle input-hint" id="input-hint"></p>
+
+          <div class="callout" id="feedback" data-status="idle" hidden></div>
+          <div class="callout hint" id="hint-box" hidden>
+            <strong>提示</strong>
+            <p id="hint-text"></p>
+          </div>
+
+          <details id="reason-section" class="reason-section">
+            <summary>写下第一步和理由 <span>选填</span></summary>
+            <label for="reason-input" class="visually-hidden">第一步和理由</label>
+            <textarea id="reason-input" name="reason" rows="3" maxlength="500" aria-describedby="reason-note"></textarea>
+            <p class="subtle" id="reason-note">查看解析时，用它核对自己的思路。</p>
+          </details>
+        </form>
+
+        <div class="solution" id="solution" aria-labelledby="solution-title" hidden>
+          <h3 id="solution-title" tabindex="-1">解析</h3>
+          <p id="solution-text"></p>
+        </div>
+
+        <div class="exercise-controls">
+          <div class="help-actions">
+            <button type="button" class="button secondary" id="request-hint" aria-controls="hint-box">给一个提示</button>
+            <button type="button" class="button text-button" id="reveal-solution" aria-controls="solution" aria-expanded="false">查看解析</button>
+          </div>
+          <button type="button" class="button advance" id="advance" disabled>进入变式</button>
+        </div>
+      </section>
+
+      <section class="panel" id="review" aria-labelledby="review-title" hidden>
+        <h2 id="review-title" tabindex="-1">本组复盘</h2>
+        <p class="review-focus" id="review-focus"></p>
+        <ol class="review-list" id="review-list"></ol>
+        <button type="button" class="button secondary" id="restart">重新练本组</button>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
