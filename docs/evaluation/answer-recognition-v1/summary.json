@@ -1,0 +1,373 @@
+{
+  "release": "2.5.0",
+  "typed_input": {
+    "correct": 43,
+    "knownWrong": 16,
+    "unseenWrong": 28,
+    "invalid": 40,
+    "empty": 5,
+    "legacyCorrect": 6
+  },
+  "offline_browser": {
+    "typed_submissions": 11,
+    "legacy_submissions": 143,
+    "page_errors": 0,
+    "external_requests": 0
+  },
+  "frozen_holdout": {
+    "cases": 16,
+    "answers": 128,
+    "sha256": "7d1252deddcbf0f3967245389d20fd6336f861406f1e312f7b270cad4e62624b"
+  },
+  "blind_rubric_agents": {
+    "all": {
+      "answers": 128,
+      "hits": 126,
+      "gold_correct": 48,
+      "detected_correct": 46,
+      "false_accept": 0,
+      "wrong_accept": 0,
+      "uncertain_accept": 0
+    },
+    "seen-topic": {
+      "answers": 64,
+      "hits": 63,
+      "gold_correct": 24,
+      "detected_correct": 23,
+      "false_accept": 0,
+      "wrong_accept": 0,
+      "uncertain_accept": 0
+    },
+    "unseen-topic": {
+      "answers": 64,
+      "hits": 63,
+      "gold_correct": 24,
+      "detected_correct": 23,
+      "false_accept": 0,
+      "wrong_accept": 0,
+      "uncertain_accept": 0
+    }
+  },
+  "minilm_pilot": {
+    "model": "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli",
+    "revision": "0a71e92a985b6e1ad1828cf67ce9c459639c1dca",
+    "train_groups": 16,
+    "train_answers": 144,
+    "dev_groups": 6,
+    "dev_answers": 54,
+    "holdout_groups": 16,
+    "trainable_parameters": 1923459,
+    "thresholds": {
+      "base": 0.95,
+      "candidate": 0.55
+    },
+    "base": {
+      "all": {
+        "answers": 128,
+        "labels": {
+          "correct": 48,
+          "wrong": 40,
+          "uncertain": 40
+        },
+        "raw_hits": 52,
+        "accepted": 2,
+        "accepted_correct": 2,
+        "gold_correct": 48,
+        "false_accept": 0,
+        "wrong_accept": 0
+      },
+      "seen-topic": {
+        "answers": 64,
+        "labels": {
+          "correct": 24,
+          "wrong": 20,
+          "uncertain": 20
+        },
+        "raw_hits": 27,
+        "accepted": 0,
+        "accepted_correct": 0,
+        "gold_correct": 24,
+        "false_accept": 0,
+        "wrong_accept": 0
+      },
+      "unseen-topic": {
+        "answers": 64,
+        "labels": {
+          "correct": 24,
+          "wrong": 20,
+          "uncertain": 20
+        },
+        "raw_hits": 25,
+        "accepted": 2,
+        "accepted_correct": 2,
+        "gold_correct": 24,
+        "false_accept": 0,
+        "wrong_accept": 0
+      }
+    },
+    "candidate": {
+      "all": {
+        "answers": 128,
+        "labels": {
+          "correct": 48,
+          "wrong": 40,
+          "uncertain": 40
+        },
+        "raw_hits": 46,
+        "accepted": 8,
+        "accepted_correct": 3,
+        "gold_correct": 48,
+        "false_accept": 5,
+        "wrong_accept": 3
+      },
+      "seen-topic": {
+        "answers": 64,
+        "labels": {
+          "correct": 24,
+          "wrong": 20,
+          "uncertain": 20
+        },
+        "raw_hits": 21,
+        "accepted": 0,
+        "accepted_correct": 0,
+        "gold_correct": 24,
+        "false_accept": 0,
+        "wrong_accept": 0
+      },
+      "unseen-topic": {
+        "answers": 64,
+        "labels": {
+          "correct": 24,
+          "wrong": 20,
+          "uncertain": 20
+        },
+        "raw_hits": 25,
+        "accepted": 8,
+        "accepted_correct": 3,
+        "gold_correct": 24,
+        "false_accept": 5,
+        "wrong_accept": 3
+      }
+    },
+    "candidate_auto_accept_gate": false
+  },
+  "qwen_lora_pilot": {
+    "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+    "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+    "mlx_lm_version": "0.32.2",
+    "steps": 64,
+    "layers": 6,
+    "train_groups": 16,
+    "train_answers": 144,
+    "dev_groups": 6,
+    "dev_answers": 54,
+    "holdout_groups": 16,
+    "thresholds": {
+      "base": 0.98,
+      "candidate": 0.98
+    },
+    "base": {
+      "all": {
+        "answers": 128,
+        "labels": {
+          "correct": 48,
+          "wrong": 40,
+          "uncertain": 40
+        },
+        "raw_hits": 102,
+        "raw_correct": 47,
+        "raw_false_accept": 18,
+        "accepted": 37,
+        "accepted_correct": 33,
+        "gold_correct": 48,
+        "false_accept": 4,
+        "wrong_accept": 1,
+        "confusion": {
+          "correct": {
+            "correct": 47,
+            "wrong": 0,
+            "uncertain": 1
+          },
+          "wrong": {
+            "correct": 7,
+            "wrong": 28,
+            "uncertain": 5
+          },
+          "uncertain": {
+            "correct": 11,
+            "wrong": 2,
+            "uncertain": 27
+          }
+        }
+      },
+      "seen-topic": {
+        "answers": 64,
+        "labels": {
+          "correct": 24,
+          "wrong": 20,
+          "uncertain": 20
+        },
+        "raw_hits": 51,
+        "raw_correct": 24,
+        "raw_false_accept": 9,
+        "accepted": 22,
+        "accepted_correct": 20,
+        "gold_correct": 24,
+        "false_accept": 2,
+        "wrong_accept": 1,
+        "confusion": {
+          "correct": {
+            "correct": 24,
+            "wrong": 0,
+            "uncertain": 0
+          },
+          "wrong": {
+            "correct": 6,
+            "wrong": 12,
+            "uncertain": 2
+          },
+          "uncertain": {
+            "correct": 3,
+            "wrong": 2,
+            "uncertain": 15
+          }
+        }
+      },
+      "unseen-topic": {
+        "answers": 64,
+        "labels": {
+          "correct": 24,
+          "wrong": 20,
+          "uncertain": 20
+        },
+        "raw_hits": 51,
+        "raw_correct": 23,
+        "raw_false_accept": 9,
+        "accepted": 15,
+        "accepted_correct": 13,
+        "gold_correct": 24,
+        "false_accept": 2,
+        "wrong_accept": 0,
+        "confusion": {
+          "correct": {
+            "correct": 23,
+            "wrong": 0,
+            "uncertain": 1
+          },
+          "wrong": {
+            "correct": 1,
+            "wrong": 16,
+            "uncertain": 3
+          },
+          "uncertain": {
+            "correct": 8,
+            "wrong": 0,
+            "uncertain": 12
+          }
+        }
+      }
+    },
+    "candidate": {
+      "all": {
+        "answers": 128,
+        "labels": {
+          "correct": 48,
+          "wrong": 40,
+          "uncertain": 40
+        },
+        "raw_hits": 99,
+        "raw_correct": 41,
+        "raw_false_accept": 9,
+        "accepted": 42,
+        "accepted_correct": 37,
+        "gold_correct": 48,
+        "false_accept": 5,
+        "wrong_accept": 1,
+        "confusion": {
+          "correct": {
+            "correct": 41,
+            "wrong": 0,
+            "uncertain": 7
+          },
+          "wrong": {
+            "correct": 3,
+            "wrong": 24,
+            "uncertain": 13
+          },
+          "uncertain": {
+            "correct": 6,
+            "wrong": 0,
+            "uncertain": 34
+          }
+        }
+      },
+      "seen-topic": {
+        "answers": 64,
+        "labels": {
+          "correct": 24,
+          "wrong": 20,
+          "uncertain": 20
+        },
+        "raw_hits": 48,
+        "raw_correct": 20,
+        "raw_false_accept": 4,
+        "accepted": 20,
+        "accepted_correct": 18,
+        "gold_correct": 24,
+        "false_accept": 2,
+        "wrong_accept": 1,
+        "confusion": {
+          "correct": {
+            "correct": 20,
+            "wrong": 0,
+            "uncertain": 4
+          },
+          "wrong": {
+            "correct": 2,
+            "wrong": 10,
+            "uncertain": 8
+          },
+          "uncertain": {
+            "correct": 2,
+            "wrong": 0,
+            "uncertain": 18
+          }
+        }
+      },
+      "unseen-topic": {
+        "answers": 64,
+        "labels": {
+          "correct": 24,
+          "wrong": 20,
+          "uncertain": 20
+        },
+        "raw_hits": 51,
+        "raw_correct": 21,
+        "raw_false_accept": 5,
+        "accepted": 22,
+        "accepted_correct": 19,
+        "gold_correct": 24,
+        "false_accept": 3,
+        "wrong_accept": 0,
+        "confusion": {
+          "correct": {
+            "correct": 21,
+            "wrong": 0,
+            "uncertain": 3
+          },
+          "wrong": {
+            "correct": 1,
+            "wrong": 14,
+            "uncertain": 5
+          },
+          "uncertain": {
+            "correct": 4,
+            "wrong": 0,
+            "uncertain": 16
+          }
+        }
+      }
+    },
+    "candidate_auto_accept_gate": false
+  }
+}

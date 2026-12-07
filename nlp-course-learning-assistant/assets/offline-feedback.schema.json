@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Offline step feedback configuration v1",
+  "title": "Offline step feedback configuration v2",
   "$ref": "#/$defs/feedback",
   "$defs": {
     "text": { "type": "string", "pattern": "\\S" },
@@ -23,6 +23,8 @@
       "required": ["mode", "branches"],
       "properties": {
         "mode": { "enum": ["choice", "text"] },
+        "match": { "enum": ["number", "integer-sequence"] },
+        "mismatch": { "$ref": "#/$defs/text" },
         "fallback": { "$ref": "#/$defs/text" },
         "branches": {
           "type": "array",
@@ -33,9 +35,24 @@
           ]
         }
       },
+      "dependentRequired": { "mismatch": ["match"] },
+      "allOf": [
+        {
+          "if": { "required": ["match"], "properties": { "match": { "const": "number" } } },
+          "then": { "properties": { "branches": { "items": { "properties": { "answers": {
+            "items": { "pattern": "^(0|-?[1-9][0-9]*)(/[1-9][0-9]*)?$" }
+          } } } } } }
+        },
+        {
+          "if": { "required": ["match"], "properties": { "match": { "const": "integer-sequence" } } },
+          "then": { "properties": { "branches": { "items": { "properties": { "answers": {
+            "items": { "pattern": "^\\[((0|-?[1-9][0-9]*)(,(0|-?[1-9][0-9]*))*)?\\]$" }
+          } } } } } }
+        }
+      ],
       "if": { "properties": { "mode": { "const": "choice" } } },
       "then": {
-        "not": { "required": ["fallback"] },
+        "not": { "anyOf": [{ "required": ["fallback"] }, { "required": ["match"] }] },
         "properties": {
           "branches": { "items": { "required": ["label"], "not": { "required": ["answers"] } } }
         }

@@ -3,6 +3,7 @@
 
 import argparse
 import json
+from math import gcd
 import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,6 +12,7 @@ from unicodedata import normalize
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "assets" / "study-guide-template.html"
 FEEDBACK_ENGINE = TEMPLATE.with_name("offline-feedback.js")
+EQUIVALENCE_ENGINE = TEMPLATE.with_name("answer-equivalence.js")
 FEEDBACK_MARKER = "/*__OFFLINE_FEEDBACK_ENGINE__*/"
 DATA_SCRIPT = re.compile(
     r'(<script type="application/json" id="guide-data">).*?(</script>)',
@@ -19,6 +21,10 @@ DATA_SCRIPT = re.compile(
 ID_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9_\-]*")
 BRANCH_ID = re.compile(r"[a-z][a-z0-9-]*")
 ANSWER_WHITESPACE = " \t\r\n\f\v"
+CANONICAL_INT = r"(?:0|-?[1-9][0-9]*)"
+CANONICAL_NUMBER = re.compile(rf"({CANONICAL_INT})(?:/([1-9][0-9]*))?")
+CANONICAL_SEQUENCE = re.compile(rf"\[(?:{CANONICAL_INT}(?:,{CANONICAL_INT})*)?\]")
+MAX_RATIONAL_TERM = 10 ** 72
 
 
 def positive_integer(value):
@@ -33,15 +39,37 @@ def normalize_answer(value):
     return normalize("NFKC", value).strip(ANSWER_WHITESPACE).lower()
 
 
+def canonical_feedback_value(value, match):
+    if match == "integer-sequence":
+        if not CANONICAL_SEQUENCE.fullmatch(value):
+            return False
+        entries = value[1:-1].split(",")
+        return len(entries) <= 64 and all(len(entry.lstrip("-")) <= 32 for entry in entries)
+    number = CANONICAL_NUMBER.fullmatch(value)
+    if not number:
+        return False
+    numerator, denominator = number.groups()
+    if any(len(term.lstrip("-")) > 73 for term in (numerator, denominator) if term):
+        return False
+    top, bottom = int(numerator), int(denominator or "1")
+    return (abs(top) <= MAX_RATIONAL_TERM and bottom <= MAX_RATIONAL_TERM
+            and (denominator is None or (bottom > 1 and gcd(top, bottom) == 1)))
+
+
 def validate_feedback(feedback, location):
     if not isinstance(feedback, dict) or feedback.get("mode") not in ("choice", "text"):
         raise ValueError(f"{location} 的 feedback.mode 须为 choice 或 text")
     choice = feedback["mode"] == "choice"
-    fields = {"mode", "branches"} if choice else {"mode", "branches", "fallback"}
+    fields = {"mode", "branches"} if choice else {"mode", "branches", "fallback", "match", "mismatch"}
     if set(feedback) - fields:
         raise ValueError(f"{location} 的 feedback 含未定义字段")
     if "fallback" in feedback and not nonempty_text(feedback["fallback"]):
         raise ValueError(f"{location} 的 feedback.fallback 须为非空文本")
+    match = feedback.get("match")
+    if "match" in feedback and match not in ("number", "integer-sequence"):
+        raise ValueError(f"{location} 的 feedback.match 须为 number 或 integer-sequence")
+    if "mismatch" in feedback and (match is None or not nonempty_text(feedback["mismatch"])):
+        raise ValueError(f"{location} 的 feedback.mismatch 须用于等值匹配，且为非空文本")
     branches = feedback.get("branches")
     if not isinstance(branches, list) or not branches:
         raise ValueError(f"{location} 的 feedback.branches 须为非空数组")
@@ -68,7 +96,9 @@ def validate_feedback(feedback, location):
         if not isinstance(answers, list) or not answers or not all(nonempty_text(value) for value in answers):
             raise ValueError(f"{location} 的 {branch_id} 须填写合法 {input_field}")
         for value in answers:
-            answer = normalize_answer(value)
+            if match and not canonical_feedback_value(value, match):
+                raise ValueError(f"{location} 的 {branch_id} 须保存规范的 {match} 值，收到 {value!r}")
+            answer = value if match else normalize_answer(value)
             if answer in answer_owners and answer_owners[answer] != branch_id:
                 raise ValueError(f"{location} 的 feedback 存在归属不同分支的相同写法 {value!r}")
             answer_owners[answer] = branch_id
@@ -160,14 +190,15 @@ def main():
     try:
         if args.budget is not None and not positive_integer(args.budget):
             raise ValueError("学习时限须为正整数")
-        if args.output.resolve() in (args.data.resolve(), TEMPLATE, FEEDBACK_ENGINE):
+        if args.output.resolve() in (args.data.resolve(), TEMPLATE, FEEDBACK_ENGINE, EQUIVALENCE_ENGINE):
             raise ValueError("HTML 输出路径须与 JSON、模板和判定脚本路径不同")
         guide = json.loads(args.data.read_text(encoding="utf-8"))
         total = validate_guide(guide, args.budget)
         template = TEMPLATE.read_text(encoding="utf-8")
         if template.count(FEEDBACK_MARKER) != 1:
             raise ValueError("原模板须包含一个离线判定脚本插槽")
-        template = template.replace(FEEDBACK_MARKER, FEEDBACK_ENGINE.read_text(encoding="utf-8").rstrip())
+        scripts = [asset.read_text(encoding="utf-8").rstrip() for asset in (EQUIVALENCE_ENGINE, FEEDBACK_ENGINE)]
+        template = template.replace(FEEDBACK_MARKER, "\n\n".join(scripts))
         data = json.dumps(guide, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
         rendered, count = DATA_SCRIPT.subn(
             lambda match: f"{match[1]}\n{data}\n{match[2]}", template
