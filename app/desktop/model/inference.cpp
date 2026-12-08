@@ -4,6 +4,7 @@
 #include <array>
 #include <charconv>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <memory>
@@ -11,6 +12,14 @@
 #include <string>
 #include <string_view>
 #include <vector>
+
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+using NativeChar = wchar_t;
+#else
+using NativeChar = char;
+#endif
 
 namespace {
 constexpr int contextTokens = 4096;
@@ -36,15 +45,15 @@ int argumentNumber(std::string_view value, int max) {
     return number;
 }
 
-Arguments parseArguments(int argc, char **argv) {
+Arguments parseArguments(int argc, NativeChar **argv) {
     if (argc != 11) {
         throw std::runtime_error("Expected --model, --grammar, --backend, --threads and --max-tokens.");
     }
 
     Arguments result;
     for (int i = 1; i < argc; i += 2) {
-        const std::string_view name(argv[i]);
-        const std::string_view value(argv[i + 1]);
+        const auto name = std::filesystem::path(argv[i]).u8string();
+        const auto value = std::filesystem::path(argv[i + 1]).u8string();
         if (name == "--model") {
             result.model = value;
         } else if (name == "--grammar") {
@@ -207,10 +216,19 @@ std::string generate(const Arguments &args, const std::string &prompt, const std
 }
 }  // namespace
 
+#ifdef _WIN32
+int wmain(int argc, wchar_t **argv) {
+#else
 int main(int argc, char **argv) {
+#endif
     try {
+#ifdef _WIN32
+        if (_setmode(_fileno(stdin), _O_BINARY) == -1 || _setmode(_fileno(stdout), _O_BINARY) == -1) {
+            throw std::runtime_error("Cannot configure the inference pipes.");
+        }
+#endif
         const auto args = parseArguments(argc, argv);
-        std::ifstream grammarInput(args.grammar, std::ios::binary);
+        std::ifstream grammarInput(std::filesystem::u8path(args.grammar), std::ios::binary);
         const auto grammar = readBounded(grammarInput, 16 * 1024);
         const auto prompt = readBounded(std::cin, promptBytes);
         const auto output = generate(args, prompt, grammar);

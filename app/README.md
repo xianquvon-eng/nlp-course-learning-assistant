@@ -2,13 +2,21 @@
 
 NLPpro 是一个采用原创复古像素视觉的开源 NLP 短题带练 App。首版用四组 Bigram 原题和变式，让学生自己写第一步，遇到错因时有一个可执行的检查，换题后再看能否独立作答。
 
-[下载 macOS 安装包](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/nlppro-v0.3.0)
+[下载 macOS 安装包](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/nlppro-v0.3.0) · [下载 Windows x64 便携包](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/nlppro-v0.3.0-windows)
 
 ## 安装
+
+### macOS
 
 NLPpro 支持 macOS 13 及以上，安装包包含 Apple 芯片和 Intel 两种架构。打开下载的 `.dmg`，把 `NLPpro.app` 拖进「应用程序」，然后从「应用程序」打开。安装包内含大模型权重、推理引擎、题库和练习界面。权重约 1.28 GB。建议预留至少 3 GB，同时存放安装包和已安装的 App。安装后即可离线导入作业和练习。
 
 此版本使用临时签名，尚未经过 Apple 公证。macOS 可能在首次打开时要求确认发布来源。 [Apple 的打开说明](https://support.apple.com/zh-cn/102445)
+
+### Windows
+
+在 Windows 11 x64 上完整解压 `NLPpro-0.3.0-Windows-x64.zip`，进入 `NLPpro` 文件夹，双击 `NLPpro.exe`。建议预留至少 4 GB，同时存放 ZIP 和解压后的文件。ZIP 包含内置模型权重和 .NET 运行文件。首次打开可能会显示 Windows 的发行者提示。
+
+界面使用系统的 WebView2 Runtime。Windows 11 已预装此组件，遇到缺失提示时可下载安装。 [Microsoft WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download-section)
 
 ## 学生怎么用
 
@@ -22,17 +30,19 @@ NLPpro 支持 macOS 13 及以上，安装包包含 Apple 芯片和 Intel 两种�
 
 支持 PDF、DOCX、TXT、Markdown、PNG、JPEG、HEIC 和 TIFF，每份不超过 12 MB。扫描件使用本机文字识别。很长的文件和较模糊的扫描会显示限制或识别提示。作业内容只用于当前会话，移除文件或退出应用会清除本次结果。
 
+Windows 上的图片和扫描件依赖系统文字识别语言。识别中文扫描件前，可以在「设置 → 时间和语言 → 语言和区域」安装简体中文的文字识别功能。HEIC 的读取取决于系统是否具备对应图像解码器。 [Microsoft 语言设置](https://support.microsoft.com/zh-cn/windows/hardware/input-devices/language-packs-for-windows)
+
 ### 使用内置模型
 
 导入作业后，工作台先显示规则识别结果，随后用内置的 Qwen3.5-2B（Q4_K_M 量化版）复核题目和匹配的知识卡。模型提取的题干会与原文核对，知识点只从内置卡片中匹配。右侧会显示本次使用的识别方式。
 
-NLPpro 根据电脑自动选择推理方式。Apple 芯片优先使用 Metal 加速，无法启用时改用 CPU。Intel Mac 使用 CPU。模型暂时无法完成复核时，工作台保留规则识别结果。
+Apple 芯片优先使用 Metal 加速，无法启用时改用 CPU。Intel Mac 和 Windows x64 使用 CPU。模型暂时无法完成复核时，工作台保留规则识别结果。
 
 作业文字和模型推理都在当前电脑上处理。点开知识卡的引用时，来源网站会在系统浏览器打开。
 
 ## 从源码运行
 
-构建需要 Node.js 22 或更新版本、CMake，以及 Xcode 或兼容的 macOS 命令行开发工具。首次构建会下载固定版本的推理引擎源码和模型权重，并验证校验和。从仓库根目录运行下列命令即可生成 `.app` 和 `.dmg`。
+首次构建会下载固定版本的推理引擎源码和模型权重，并验证校验和。macOS 构建需要 Node.js 22 或更新版本、CMake，以及 Xcode 或兼容的 macOS 命令行开发工具。从仓库根目录运行下列命令即可生成 `.app` 和 `.dmg`。
 
 ```sh
 node --test app/practice.test.cjs app/homework.test.cjs
@@ -41,7 +51,13 @@ dist/macos/NLPpro.app/Contents/MacOS/NLPpro --self-test
 dist/macos/NLPpro.app/Contents/MacOS/NLPpro --self-test-homework
 ```
 
-调整界面时可以用浏览器预览 Bigram 带练和文本作业导入。PDF、DOCX、图片文字识别和本地模型可在 macOS App 中验收。
+Windows 构建需要 PowerShell 7.2 或更新版本、Node.js 22 或更新版本、.NET 10 SDK、CMake 3.25 或更新版本，以及配有 C++ 桌面开发工具的 Visual Studio。在仓库根目录运行下列命令，生成 x64 便携 ZIP。
+
+```powershell
+./app/desktop/build-windows.ps1 -Output dist/windows
+```
+
+调整界面时可以用浏览器预览 Bigram 带练和文本作业导入。PDF、DOCX、图片文字识别和本地模型可在桌面 App 中验收。
 
 ```sh
 node app/build.cjs dist/nlppro

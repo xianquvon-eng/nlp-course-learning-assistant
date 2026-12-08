@@ -1,0 +1,86 @@
+name: NLPpro Windows
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional existing draft Windows release for the checked-out main commit'
+        required: false
+        type: string
+  push:
+    branches: ['codex/nlppro-windows-release']
+    paths: ['app/**', '.github/workflows/nlppro-windows.yml', 'nlp-course-learning-assistant/assets/*.js']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test app/practice.test.cjs app/homework.test.cjs
+      - name: Build Windows x64 portable ZIP
+        shell: pwsh
+        run: ./app/desktop/build-windows.ps1
+      - name: Test the extracted app on Windows
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP '学生 工作台'
+          Expand-Archive (Get-ChildItem dist/windows/*.zip).FullName $target
+          $app = Join-Path $target 'NLPpro/NLPpro.exe'
+          foreach ($mode in @('rules', 'embedded-model')) {
+            $arguments = @('--self-test')
+            if ($mode -eq 'embedded-model') { $arguments += '--expect-model' }
+            $stdout = Join-Path $env:RUNNER_TEMP "nlppro-$mode.log"
+            $stderr = Join-Path $env:RUNNER_TEMP "nlppro-$mode.error.log"
+            $process = Start-Process $app -ArgumentList $arguments -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+            if (!$process.WaitForExit(130000)) { $process.Kill($true); throw "NLPpro $mode self-test timed out." }
+            Get-Content $stdout
+            Get-Content $stderr
+            if ($process.ExitCode -ne 0) { throw "NLPpro $mode self-test failed ($($process.ExitCode))." }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NLPpro-Windows-x64
+          path: |
+            dist/windows/*.zip
+            dist/windows/SHA256SUMS-Windows-x64.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_tag != ''
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: NLPpro-Windows-x64
+          path: release
+      - name: Verify the draft and upload tested assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^nlppro-v([0-9]+\.[0-9]+\.[0-9]+)-windows$ ]]
+          version="${BASH_REMATCH[1]}"
+          git fetch --no-tags origin "refs/tags/$RELEASE_TAG"
+          [[ "$(git rev-parse 'FETCH_HEAD^{commit}')" == "$GITHUB_SHA" ]]
+          [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft')" == true ]]
+          cd release
+          sha256sum --check --strict SHA256SUMS-Windows-x64.txt
+          gh release upload "$RELEASE_TAG" "NLPpro-$version-Windows-x64.zip" SHA256SUMS-Windows-x64.txt

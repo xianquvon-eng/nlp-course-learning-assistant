@@ -1,6 +1,8 @@
 (() => {
   const find = id => document.getElementById(`homework-${id}`);
-  const native = globalThis.webkit?.messageHandlers?.homework;
+  const macBridge = globalThis.webkit?.messageHandlers?.homework;
+  const windowsBridge = globalThis.chrome?.webview;
+  const native = macBridge ?? windowsBridge;
   const core = globalThis.NLPproHomeworkCore;
   const sizeLimit = 12 * 1024 * 1024;
   const textLimit = 120_000;
@@ -270,7 +272,7 @@
   }
 
   elements.pick.addEventListener("click", () => {
-    if (native) post({ action: "pick" });
+    if (macBridge) post({ action: "pick" });
     else elements.input.click();
   });
   elements.input.addEventListener("change", () => {
@@ -281,7 +283,7 @@
   elements.recheck.addEventListener("click", () => {
     working = true;
     error = "";
-    status = "正在重新连接本地模型…";
+    status = "正在用内置模型重新复核…";
     render();
     post({ action: "recheck" });
   });
@@ -319,6 +321,7 @@
   document.addEventListener("drop", event => { if (hasFiles(event)) event.preventDefault(); });
 
   globalThis.NLPproHomeworkUI = { receive, showPractice };
+  windowsBridge?.addEventListener("message", event => receive(event.data));
   render();
   post({ action: "status" });
 })();

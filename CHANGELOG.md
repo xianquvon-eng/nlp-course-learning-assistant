@@ -27,6 +27,8 @@
 
 ## NLPpro 应用版本
 
+**v0.3.0 Windows x64** 发布 Windows 便携版。完整解压后可以启动 Bigram 带练、导入作业，并由内置 Qwen3.5-2B 在本机 CPU 上复核题目和知识卡。 [Windows 下载](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/nlppro-v0.3.0-windows)
+
 **v0.3.0** 将 Qwen3.5-2B 量化权重和 llama.cpp 推理引擎打入 macOS 安装包。App 在本机复核题目与知识卡，Apple 芯片优先使用 Metal，Intel Mac 使用 CPU。题干直接取自作业原文，超时会保留规则识别结果。 [内置模型与安装说明](app/README.md#使用内置模型)
 
 在禁止网络访问的条件下，用 7 份合成文件验证了文本、Markdown、Word、含扫描页的 PDF 和图片。12 道题均保留了原题和出处，匹配正确知识卡由纯规则的 9/12 提升至内置模型复核后的 12/12。Apple 芯片实测 Metal 与 CPU，Intel 架构通过 Rosetta 验证。
