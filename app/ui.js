@@ -170,6 +170,7 @@
     selectedPair = id;
     elements.picker.setAttribute("aria-expanded", "false");
     elements.announcement.textContent = "";
+    globalThis.NLPproHomeworkUI?.showPractice();
     persist();
     render({ focus: true });
   }

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2e261a">
-  <meta name="description" content="NLPpro 的 Bigram 带练。独立作答，按需获取提示，再换一道题检验你的方法。">
-  <title>NLPpro · Bigram 带练</title>
+  <meta name="description" content="NLPpro 的作业工作台和 Bigram 带练。导入作业并查看题目与知识点。">
+  <title>NLPpro · 学习工作台</title>
   <link rel="icon" href="icons/nlppro-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/nlppro-192.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -15,10 +15,13 @@
   <script defer src="practice-bank.js"></script>
   <script defer src="practice.js"></script>
   <script defer src="ui.js"></script>
+  <script defer src="homework-knowledge.js"></script>
+  <script defer src="homework-core.js"></script>
+  <script defer src="homework-ui.js"></script>
   <script defer src="register-sw.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">跳到当前练习</a>
+  <a class="skip-link" href="#main">跳到当前内容</a>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="wordmark"><img src="icons/nlppro-192.png" width="38" height="38" alt="">NLPpro</div>
@@ -27,7 +30,21 @@
   </header>
 
   <div class="layout">
-    <aside class="rail" aria-label="练习题组">
+    <aside class="rail" aria-label="学习任务栏">
+      <section class="homework-rail" aria-labelledby="homework-import-title">
+        <h2 id="homework-import-title">文件导入</h2>
+        <div id="homework-drop" class="homework-drop">
+          <span class="homework-file-mark" aria-hidden="true"></span>
+          <p class="homework-drop-label">拖入作业文件</p>
+          <button type="button" class="button primary homework-pick" id="homework-pick" aria-describedby="homework-formats">导入作业</button>
+          <p id="homework-formats" class="subtle homework-formats">PDF、Word、文本、图片，限 12 MB</p>
+        </div>
+        <input type="file" id="homework-file-input" accept=".pdf,.docx,.txt,.md,.markdown,.png,.jpg,.jpeg,.heic,.tif,.tiff" hidden>
+        <button type="button" id="homework-open" class="pair-button homework-open" aria-controls="homework-workspace" hidden>
+          <span class="pair-title" id="homework-sidebar-name"></span>
+          <span class="pair-state" id="homework-sidebar-count"></span>
+        </button>
+      </section>
       <div class="rail-top">
         <h2>练习题组</h2>
         <button type="button" class="picker-toggle" id="picker-toggle" aria-expanded="false" aria-controls="pair-nav">切换题组</button>
@@ -36,6 +53,7 @@
     </aside>
 
     <main id="main" tabindex="-1">
+      <div id="practice-workspace">
       <div class="intro">
         <img class="intro-art" src="art/study-nook.png" alt="" width="2172" height="724" fetchpriority="high">
         <div class="intro-copy">
@@ -100,6 +118,46 @@
         <p class="review-focus" id="review-focus"></p>
         <ol class="review-list" id="review-list"></ol>
         <button type="button" class="button secondary" id="restart">重新练本组</button>
+      </section>
+      </div>
+
+      <section id="homework-workspace" aria-labelledby="homework-heading" hidden>
+        <div class="homework-head panel">
+          <div class="homework-title-row">
+            <h1 id="homework-heading" tabindex="-1">作业工作台</h1>
+            <span class="homework-engine" id="homework-engine" hidden></span>
+          </div>
+          <p class="homework-name" id="homework-name" hidden></p>
+          <p class="homework-status" id="homework-status" role="status" aria-atomic="true"></p>
+          <p class="callout homework-error" id="homework-error" role="alert" hidden></p>
+          <p class="subtle homework-model" id="homework-model-status" hidden></p>
+          <div class="homework-actions" id="homework-actions" hidden>
+            <button type="button" class="button secondary" id="homework-recheck" hidden>用本地模型重新识别</button>
+            <button type="button" class="button text-button" id="homework-clear">从工作台移除</button>
+          </div>
+        </div>
+
+        <ul class="homework-warnings" id="homework-warnings" aria-label="识别说明" hidden></ul>
+
+        <div class="homework-map" id="homework-map" hidden>
+          <nav class="homework-question-nav" aria-label="识别出的题目">
+            <h2>题目索引</h2>
+            <ol class="homework-questions" id="homework-questions"></ol>
+          </nav>
+          <div class="homework-detail">
+            <article class="panel homework-question" aria-labelledby="homework-question-title">
+              <div class="homework-question-head">
+                <h2 id="homework-question-title" tabindex="-1"></h2>
+                <span class="homework-location" id="homework-question-location"></span>
+              </div>
+              <p class="homework-question-text" id="homework-question-text"></p>
+            </article>
+            <section aria-labelledby="homework-knowledge-title" class="homework-knowledge">
+              <h2 id="homework-knowledge-title">相关知识</h2>
+              <div id="homework-matches" class="homework-matches"></div>
+            </section>
+          </div>
+        </div>
       </section>
     </main>
   </div>

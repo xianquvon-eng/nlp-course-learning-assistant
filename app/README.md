@@ -2,11 +2,11 @@
 
 NLPpro 是一个采用原创复古像素视觉的开源 NLP 短题带练 App。首版用四组 Bigram 原题和变式，让学生自己写第一步，遇到错因时有一个可执行的检查，换题后再看能否独立作答。
 
-[下载 macOS 安装包](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/nlppro-v0.1.0)
+[下载 macOS 安装包](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/nlppro-v0.2.0)
 
 ## 安装
 
-NLPpro v0.1.0 支持 macOS 13 及以上，安装包包含 Apple 芯片和 Intel 两种架构。打开下载的 `.dmg`，把 `NLPpro.app` 拖进「应用程序」，然后从「应用程序」打开。题库、判题和练习界面都包含在应用内。
+NLPpro 支持 macOS 13 及以上，安装包包含 Apple 芯片和 Intel 两种架构。打开下载的 `.dmg`，把 `NLPpro.app` 拖进「应用程序」，然后从「应用程序」打开。题库、判题和练习界面都包含在应用内。
 
 此版本使用临时签名，尚未经过 Apple 公证。macOS 可能在首次打开时要求确认发布来源。 [Apple 的打开说明](https://support.apple.com/zh-cn/102445)
 
@@ -16,14 +16,30 @@ NLPpro v0.1.0 支持 macOS 13 及以上，安装包包含 Apple 芯片和 Intel 
 
 题目为项目编写的公开练习。答案通过界面按需展开。数值由确定性规则核对，开放理由由学生对照检查。练习记录保存在当前设备，断网后也可以打开应用练习。
 
+## 导入作业
+
+把一份作业拖进左侧「文件导入」，或点「导入作业」。右侧先列出题目，选择一道就能核对原文、页码或行号，以及相关知识卡和来源。知识卡提供概念与起手检查。内置 13 张知识卡，覆盖 N-gram、词向量、TF-IDF、注意力、序列标注和常见评估指标。
+
+支持 PDF、DOCX、TXT、Markdown、PNG、JPEG、HEIC 和 TIFF，每份不超过 12 MB。扫描件使用本机文字识别。很长的文件和较模糊的扫描会显示限制或识别提示。作业内容只用于当前会话，移除文件或退出应用会清除本次结果。
+
+### 使用本地模型
+
+NLPpro 会先用规则给出一版，再在有可用模型时复核题目和知识点。界面显示当前使用的方式。模型提取的题干会与原文核对，知识点只能引用内置卡片。
+
+- **Apple 设备端模型**。在支持 Apple Intelligence 的 macOS 26 或以上设备启用 Apple Intelligence，且系统模型就绪后，NLPpro 会自动使用。 [Apple 模型可用条件](https://developer.apple.com/documentation/FoundationModels/generating-content-and-performing-tasks-with-foundation-models)
+- **本地 Qwen**。安装并打开 Ollama，运行 `ollama pull qwen3:4b`。模型就绪后，在 NLPpro 点「用本地模型重新识别」。开发者也可在 `127.0.0.1:8080` 启动 MLX LM，让它从本地权重目录读取模型。 [Ollama 安装说明](https://docs.ollama.com/macos) · [MLX 本地服务](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/SERVER.md)
+
+模型权重由系统或本地运行器管理。NLPpro 只调用设备端 API 或上述回环地址。点开知识卡引用时，来源网站会在系统浏览器打开。
+
 ## 从源码运行
 
 在 Mac 上安装 Xcode 或兼容的 macOS 命令行开发工具与 Node.js 22 或更新版本，从仓库根目录运行下列命令。打包脚本将练习文件和通用判题代码嵌入 AppKit 应用，输出 `.app` 和 `.dmg`。
 
 ```sh
-node --test app/practice.test.cjs
+node --test app/practice.test.cjs app/homework.test.cjs
 bash app/desktop/build-macos.sh dist/macos
 dist/macos/NLPpro.app/Contents/MacOS/NLPpro --self-test
+dist/macos/NLPpro.app/Contents/MacOS/NLPpro --self-test-homework
 ```
 
 调整界面时可快速预览同一套资源。

@@ -4,7 +4,7 @@
 
 [下载 v2.5.0](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/v2.5.0) · [下载 Bigram 离线示例](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/download/v2.5.0/bigram-equivalent-answers.html) · [版本改进](CHANGELOG.md)
 
-**NLPpro** 是这个项目的开源练习 App。下载 macOS 应用后，可断网做 Bigram 短题、按错因获得提示，并在变式里试一次独立作答。 [下载 NLPpro](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/nlppro-v0.1.0) · [App 源码与使用方式](app/README.md)
+**NLPpro** 是这个项目的开源练习 App。v0.2.0 支持从左栏导入作业，在右侧按题查看原文、出处和匹配的知识卡，也能断网做 Bigram 原题和变式。 [下载 NLPpro](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/nlppro-v0.2.0) · [App 源码与使用方式](app/README.md)
 
 ![松绿色底上的三组学习贴纸：放大镜读线索、铅笔写第一步、交换卡片练变式](assets/readme-study-stickers.webp)
 

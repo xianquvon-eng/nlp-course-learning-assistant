@@ -5,6 +5,7 @@ const path = require("node:path");
 const workspace = path.join(__dirname, "..");
 const appFiles = [
   "index.html", "styles.css", "ui.js", "practice-bank.js", "practice.js",
+  "homework-knowledge.js", "homework-core.js", "homework-ui.js",
   "manifest.webmanifest", "register-sw.js", "sw.js", "icons/nlppro-192.png",
   "icons/nlppro-512.png", "art/study-nook.png", "fonts/nlppro-pixel.woff2",
   "fonts/OFL.txt", "LICENSE",
@@ -41,6 +42,9 @@ function build(output) {
   for (const name of sharedFiles) {
     files.set("vendor/" + name, fs.readFileSync(path.join(workspace, "nlp-course-learning-assistant", "assets", name)));
   }
+  const topics = require(path.join(__dirname, "homework-knowledge.js"));
+  const catalog = topics.map(({id, title, keywords, source}) => ({id, title, keywords, sourceURL: source.url}));
+  files.set("homework-catalog.json", Buffer.from(JSON.stringify(catalog)));
 
   const digest = createHash("sha256");
   for (const [name, data] of files) {

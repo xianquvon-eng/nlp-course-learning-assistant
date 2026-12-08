@@ -15,10 +15,12 @@ struct NLPpro {
 
 @MainActor
 private final class PracticeWindow: NSObject, NSApplicationDelegate, WKNavigationDelegate {
-    let selfTest = CommandLine.arguments.contains("--self-test")
+    let selfTest = CommandLine.arguments.contains("--self-test") || CommandLine.arguments.contains("--self-test-homework")
+    private let homeworkTest = CommandLine.arguments.contains("--self-test-homework")
     private var window: NSWindow?
     private var webDirectory: URL?
     private var checkingResume = false
+    private var homework: HomeworkBridge?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard let assets = Bundle.main.resourceURL?.appendingPathComponent("web", isDirectory: true),
@@ -32,7 +34,11 @@ private final class PracticeWindow: NSObject, NSApplicationDelegate, WKNavigatio
         if selfTest {
             configuration.websiteDataStore = .nonPersistent()
         }
+        let homework = HomeworkBridge(assets: assets)
+        configuration.userContentController.add(homework, name: "homework")
         let browser = WKWebView(frame: .zero, configuration: configuration)
+        homework.attach(to: browser)
+        self.homework = homework
         let paper = NSColor(srgbRed: 232 / 255.0, green: 219 / 255.0, blue: 186 / 255.0, alpha: 1)
         browser.underPageBackgroundColor = paper
         browser.navigationDelegate = self
@@ -49,7 +55,7 @@ private final class PracticeWindow: NSObject, NSApplicationDelegate, WKNavigatio
         self.window = window
 
         if selfTest {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 25) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + (homeworkTest ? 100 : 25)) {
                 self.fail("NLPpro startup timed out.")
             }
         } else {
@@ -79,7 +85,8 @@ private final class PracticeWindow: NSObject, NSApplicationDelegate, WKNavigatio
             decisionHandler(.allow)
             return
         }
-        if action.navigationType == .linkActivated, url.scheme == "https", url.host == "github.com" {
+        if action.navigationType == .linkActivated, url.scheme == "https",
+           url.host == "github.com" || homework?.allowsSource(url) == true {
             NSWorkspace.shared.open(url)
         }
         decisionHandler(.cancel)
@@ -92,6 +99,18 @@ private final class PracticeWindow: NSObject, NSApplicationDelegate, WKNavigatio
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard selfTest else { return }
+        if homeworkTest {
+            Task {
+                do {
+                    let message = try await HomeworkSelfTest.run(in: webView)
+                    print(message)
+                    exit(EXIT_SUCCESS)
+                } catch {
+                    fail(error.localizedDescription)
+                }
+            }
+            return
+        }
         if checkingResume {
             webView.evaluateJavaScript("""
             document.querySelector('[data-stage="transfer"]').getAttribute('aria-current') === 'step'
@@ -155,6 +174,10 @@ private final class PracticeWindow: NSObject, NSApplicationDelegate, WKNavigatio
         app.addItem(.separator())
         app.addItem(withTitle: "退出 NLPpro", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
+        let file = submenu("文件")
+        let importItem = file.addItem(withTitle: "导入作业…", action: #selector(openHomework(_:)), keyEquivalent: "o")
+        importItem.target = self
+
         let edit = submenu("编辑")
         edit.addItem(withTitle: "撤销", action: Selector(("undo:")), keyEquivalent: "z")
         let redo = edit.addItem(withTitle: "重做", action: Selector(("redo:")), keyEquivalent: "z")
@@ -165,6 +188,10 @@ private final class PracticeWindow: NSObject, NSApplicationDelegate, WKNavigatio
         edit.addItem(withTitle: "粘贴", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         edit.addItem(withTitle: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         NSApp.mainMenu = menu
+    }
+
+    @objc private func openHomework(_ sender: Any?) {
+        homework?.pickFile()
     }
 
     private func fail(_ message: String) {
