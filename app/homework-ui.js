@@ -1,6 +1,8 @@
 (() => {
   const find = id => document.getElementById(`homework-${id}`);
-  const native = globalThis.webkit?.messageHandlers?.homework;
+  const macBridge = globalThis.webkit?.messageHandlers?.homework;
+  const windowsBridge = globalThis.chrome?.webview;
+  const native = macBridge ?? windowsBridge;
   const core = globalThis.NLPproHomeworkCore;
   const sizeLimit = 12 * 1024 * 1024;
   const textLimit = 120_000;
@@ -268,7 +270,7 @@
   }
 
   elements.pick.addEventListener("click", () => {
-    if (native) post({ action: "pick" });
+    if (macBridge) post({ action: "pick" });
     else elements.input.click();
   });
   elements.input.addEventListener("change", () => {
@@ -317,6 +319,7 @@
   document.addEventListener("drop", event => { if (hasFiles(event)) event.preventDefault(); });
 
   globalThis.NLPproHomeworkUI = { receive, showPractice };
+  windowsBridge?.addEventListener("message", event => receive(event.data));
   render();
   post({ action: "status" });
 })();

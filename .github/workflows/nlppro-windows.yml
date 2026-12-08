@@ -1,0 +1,34 @@
+name: NLPpro Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: ['codex/nlppro-windows']
+    paths: ['app/**', '.github/workflows/nlppro-windows.yml', 'nlp-course-learning-assistant/assets/*.js']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test app/practice.test.cjs app/homework.test.cjs
+      - name: Build and test extracted Windows download
+        shell: pwsh
+        run: |
+          ./app/desktop/build-windows.ps1
+          Expand-Archive dist/windows/*.zip "$env:RUNNER_TEMP/学生 工作台"
+          $app = Start-Process "$env:RUNNER_TEMP/学生 工作台/NLPpro/NLPpro.exe" -ArgumentList '--self-test' -PassThru -NoNewWindow
+          if (!$app.WaitForExit(90000)) { $app.Kill(); throw 'App self-test timed out.' }
+          if ($app.ExitCode -ne 0) { throw "App self-test failed ($($app.ExitCode))." }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NLPpro-Windows-x64
+          path: dist/windows/*.zip
+          if-no-files-found: error
