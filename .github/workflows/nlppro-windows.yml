@@ -17,8 +17,6 @@ jobs:
   package:
     runs-on: windows-2025
     timeout-minutes: 30
-    env:
-      NLPPRO_MODEL_CACHE: ${{ runner.temp }}/nlppro-model-cache
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -31,15 +29,17 @@ jobs:
       - uses: actions/cache/restore@v4
         id: model-cache
         with:
-          path: ${{ env.NLPPRO_MODEL_CACHE }}
+          path: ${{ runner.temp }}/nlppro-model-cache
           key: nlppro-windows-model-90a6562-aaf42c8b
       - name: Build Windows x64 portable ZIP
+        env:
+          NLPPRO_MODEL_CACHE: ${{ runner.temp }}/nlppro-model-cache
         shell: pwsh
         run: ./app/desktop/build-windows.ps1
       - uses: actions/cache/save@v4
         if: steps.model-cache.outputs.cache-hit != 'true'
         with:
-          path: ${{ env.NLPPRO_MODEL_CACHE }}
+          path: ${{ runner.temp }}/nlppro-model-cache
           key: ${{ steps.model-cache.outputs.cache-primary-key }}
       - name: Test the extracted app on Windows
         shell: pwsh
