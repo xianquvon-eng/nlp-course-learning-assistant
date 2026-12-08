@@ -6,6 +6,10 @@ on:
         description: 'Optional existing draft Windows release for the checked-out main commit'
         required: false
         type: string
+      verified_run:
+        description: 'Optional successful Windows build run ID for the exact release tag commit'
+        required: false
+        type: string
   push:
     branches: ['codex/nlppro-windows-release']
     paths: ['app/**', '.github/workflows/nlppro-windows.yml', 'nlp-course-learning-assistant/assets/*.js']
@@ -15,6 +19,7 @@ permissions:
 
 jobs:
   package:
+    if: github.event_name != 'workflow_dispatch' || inputs.verified_run == ''
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
@@ -69,18 +74,26 @@ jobs:
           retention-days: 1
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_tag != ''
+    if: >-
+      always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+      && inputs.release_tag != ''
+      && (needs.package.result == 'success' || (needs.package.result == 'skipped' && inputs.verified_run != ''))
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      actions: read
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
       RELEASE_TAG: ${{ inputs.release_tag }}
+      VERIFIED_RUN: ${{ inputs.verified_run }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
+        if: inputs.verified_run == ''
         with:
           name: NLPpro-Windows-x64
           path: release
@@ -90,9 +103,20 @@ jobs:
           set -euo pipefail
           [[ "$RELEASE_TAG" =~ ^nlppro-v([0-9]+\.[0-9]+\.[0-9]+)-windows$ ]]
           version="${BASH_REMATCH[1]}"
+          expected="$GITHUB_SHA"
+          if [[ -n "$VERIFIED_RUN" ]]; then
+            [[ "$VERIFIED_RUN" =~ ^[0-9]+$ ]]
+            expected="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VERIFIED_RUN" \
+              --jq 'select(.conclusion == "success" and .path == ".github/workflows/nlppro-windows.yml") | .head_sha')"
+            [[ "$expected" =~ ^[0-9a-f]{40}$ ]]
+            git merge-base --is-ancestor "$expected" "$GITHUB_SHA"
+          fi
           git fetch --no-tags origin "refs/tags/$RELEASE_TAG"
-          [[ "$(git rev-parse 'FETCH_HEAD^{commit}')" == "$GITHUB_SHA" ]]
+          [[ "$(git rev-parse 'FETCH_HEAD^{commit}')" == "$expected" ]]
           [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft')" == true ]]
+          if [[ -n "$VERIFIED_RUN" ]]; then
+            gh run download "$VERIFIED_RUN" --name NLPpro-Windows-x64 --dir release
+          fi
           cd release
           sha256sum --check --strict SHA256SUMS-Windows-x64.txt
           gh release upload "$RELEASE_TAG" "NLPpro-$version-Windows-x64.zip" SHA256SUMS-Windows-x64.txt
