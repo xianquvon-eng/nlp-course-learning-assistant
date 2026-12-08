@@ -1,0 +1,5 @@
+root ::= "{" ws "\"questions\"" ws ":" ws "[" ws (item (ws "," ws item){0,14} ws)? "]" ws "}"
+item ::= "{" ws "\"startLine\"" ws ":" ws integer ws "," ws "\"endLine\"" ws ":" ws integer ws "," ws "\"card\"" ws ":" ws code ws "}"
+integer ::= [1-9] [0-9]{0,3}
+code ::= "\"" [A-N] "\""
+ws ::= [ \t\n\r]{0,4}

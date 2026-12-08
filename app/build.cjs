@@ -43,7 +43,7 @@ function build(output) {
     files.set("vendor/" + name, fs.readFileSync(path.join(workspace, "nlp-course-learning-assistant", "assets", name)));
   }
   const topics = require(path.join(__dirname, "homework-knowledge.js"));
-  const catalog = topics.map(({id, title, keywords, source}) => ({id, title, keywords, sourceURL: source.url}));
+  const catalog = topics.map(({id, title, keywords, modelCue, source}) => ({id, title, keywords, modelCue, sourceURL: source.url}));
   files.set("homework-catalog.json", Buffer.from(JSON.stringify(catalog)));
 
   const digest = createHash("sha256");

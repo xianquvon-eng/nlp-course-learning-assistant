@@ -20,7 +20,7 @@ test("knowledge IDs, checks and HTTPS sources are complete and unique", () => {
   assert.equal(new Set(knowledge.map(card => card.id)).size, knowledge.length);
   for (const card of knowledge) {
     assert.match(card.id, /^[a-z][a-z-]*$/);
-    assert.ok(card.title && card.summary && card.checks.every(Boolean));
+    assert.ok(card.title && card.summary && card.modelCue && card.checks.every(Boolean));
     assert.equal(new URL(card.source.url).protocol, "https:");
     assert.ok(card.keywords.length > 5);
   }
@@ -38,6 +38,17 @@ test("keeps numbered source text, nested subparts and page order", () => {
   assert.equal(topicIds(result.questions[1])[0], "tfidf");
   assert.equal(topicIds(result.questions[2])[0], "attention-mask");
   assert.equal(result.usedModelCount, 0);
+});
+
+test("keeps lettered subparts under their numbered task", () => {
+  const heading = "题目 1：该题涉及实体标注。";
+  const parts = ["数据为两个公司名和一个地名。", "（a）写出 BIO 标签。", "（b）解释实体边界。"];
+  const next = "题目 2：解释 TF-IDF。";
+  const first = [heading, ...parts].join("\n");
+  const proposals = parts.map(originalText => ({sectionIndex: 0, originalText, topicIds: ["ner-bio"]}));
+  const result = analyze(makeDocument([first, next].join("\n")), proposals);
+  assert.deepEqual(result.questions.map(question => question.text), [first, next]);
+  assert.equal(result.usedModelCount, 1);
 });
 
 test("valid model excerpts survive PDF whitespace differences and retain surrounding conditions", () => {
@@ -62,6 +73,15 @@ test("uses a known topic for a grounded semantic paraphrase without explicit key
   assert.equal(result.usedModelCount, 1);
   assert.equal(result.questions[0].text, source);
   assert.deepEqual(topicIds(result.questions[0]), ["tokenization"]);
+});
+
+test("keeps a model-matched topic with a literal cue alongside stronger rule matches", () => {
+  const source = "解释 Bigram 条件概率如何处理同一个前词的后继计数。使用加一平滑。";
+  const [question] = analyze(makeDocument(source), [
+    { sectionIndex: 0, originalText: source, topicIds: ["smoothing"] },
+  ]).questions;
+  assert.deepEqual(topicIds(question), ["smoothing", "ngram"]);
+  assert.equal(question.matches[0].reason, "本地模型匹配");
 });
 
 test("rejects rewritten/fabricated excerpts and out-of-range pages without losing fallback questions", () => {

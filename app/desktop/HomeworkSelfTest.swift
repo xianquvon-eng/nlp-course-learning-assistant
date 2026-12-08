@@ -12,7 +12,15 @@ enum HomeworkSelfTest {
         }
     }
 
-    static func run(in browser: WKWebView) async throws -> String {
+    static func run(in browser: WKWebView, bridge: HomeworkBridge?) async throws -> String {
+        let arguments = CommandLine.arguments
+        if let flag = arguments.firstIndex(of: "--fixture") {
+            guard flag + 1 < arguments.count, let bridge else {
+                throw Failure.unexpected("Pass a homework path after --fixture.")
+            }
+            bridge.importFile(URL(fileURLWithPath: arguments[flag + 1]))
+            return try await finish(in: browser, reportFixture: true)
+        }
         let sample = """
         # NLP 综合练习
         请写出计算过程，并在课堂上核对。
@@ -33,7 +41,10 @@ enum HomeworkSelfTest {
                 continuation.resume(with: result.map { _ in () })
             }
         }
+        return try await finish(in: browser, reportFixture: false)
+    }
 
+    private static func finish(in browser: WKWebView, reportFixture: Bool) async throws -> String {
         let deadline = Date().addingTimeInterval(90)
         var snapshot: [String: Any] = [:]
         while Date() < deadline {
@@ -44,7 +55,7 @@ enum HomeworkSelfTest {
                       ready: !workspace.hidden && document.getElementById('homework-drop').dataset.working === 'false',
                       engine: workspace.dataset.engine || '',
                       modelCount: Number(workspace.dataset.modelQuestionCount || '0'),
-                      questions: document.querySelectorAll('#homework-questions [data-question]').length,
+                      questionCount: document.querySelectorAll('#homework-questions [data-question]').length,
                       warnings: document.getElementById('homework-warnings')?.textContent || '',
                       error: document.getElementById('homework-error')?.textContent || ''
                     };
@@ -54,16 +65,38 @@ enum HomeworkSelfTest {
             if snapshot["ready"] as? Bool == true { break }
             try await Task.sleep(nanoseconds: 250_000_000)
         }
-        guard snapshot["ready"] as? Bool == true, snapshot["questions"] as? Int == 3 else {
+        guard snapshot["ready"] as? Bool == true,
+              (snapshot["error"] as? String ?? "").isEmpty,
+              reportFixture || snapshot["questionCount"] as? Int == 3 else {
             throw Failure.unexpected("Homework did not render three questions: \(snapshot)")
         }
         let engine = snapshot["engine"] as? String ?? ""
         let modelCount = snapshot["modelCount"] as? Int ?? 0
-        if CommandLine.arguments.contains("--expect-model") && modelCount != 3 {
-            throw Failure.unexpected("Expected three grounded questions from a real local model: \(snapshot)")
+        if CommandLine.arguments.contains("--expect-model") &&
+            (!engine.hasPrefix("内置 Qwen3.5-2B · ") || (reportFixture ? modelCount == 0 : modelCount != 3)) {
+            throw Failure.unexpected("Expected grounded questions from the bundled model: \(snapshot)")
         }
         if CommandLine.arguments.contains("--expect-rules") && (modelCount != 0 || engine != "本地规则识别") {
             throw Failure.unexpected("Expected the local rules fallback: \(snapshot)")
+        }
+        if reportFixture {
+            let questions = try await browser.evaluateJavaScript("""
+                Array.from(document.querySelectorAll('#homework-questions [data-question]')).map(button => {
+                    document.querySelector('#homework-questions [data-question="' + button.dataset.question + '"]').click();
+                    return {
+                      text: document.getElementById('homework-question-text').textContent,
+                      location: document.getElementById('homework-question-location').textContent,
+                      cards: Array.from(document.querySelectorAll('#homework-matches article')).map(card => ({
+                        title: card.querySelector('h3').textContent,
+                        reason: card.querySelector('.homework-match-reason')?.textContent ?? '',
+                        source: card.querySelector('a')?.href ?? ''
+                      }))
+                    };
+                });
+                """)
+            snapshot["questions"] = questions as? [[String: Any]] ?? []
+            let data = try JSONSerialization.data(withJSONObject: snapshot, options: [.sortedKeys])
+            return String(decoding: data, as: UTF8.self)
         }
         let crossCheck = try await browser.evaluateJavaScript("""
             (() => {

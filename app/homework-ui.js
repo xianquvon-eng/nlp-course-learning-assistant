@@ -24,6 +24,7 @@
   let status = "拖入一份作业，或从左侧选择文件。";
   let error = "";
   let model = "";
+  let modelAvailable = false;
   let engine = "";
   let serial = 0;
 
@@ -58,7 +59,7 @@
     line(elements.model, model);
     line(elements.engine, engine);
     elements.actions.hidden = !fileName && !working;
-    elements.recheck.hidden = !native || !result;
+    elements.recheck.hidden = !native || !result || !modelAvailable;
     elements.recheck.disabled = working;
     elements.clear.textContent = working ? "取消并移除" : "从工作台移除";
 
@@ -200,6 +201,7 @@
     if (!event || typeof event !== "object") return;
     if (event.type === "status") {
       model = typeof event.message === "string" ? event.message : "";
+      modelAvailable = event.available === true;
       render();
       return;
     }

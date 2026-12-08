@@ -1,0 +1,14 @@
+NLPpro embedded inference components
+
+Qwen3.5-2B model
+Copyright 2026 Alibaba Cloud
+License: Apache License, Version 2.0 (LICENSE-Qwen.txt)
+Upstream model: https://huggingface.co/Qwen/Qwen3.5-2B
+The distributed model is Unsloth's GGUF conversion, quantized to Q4_K_M.
+Source: https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/tree/f6d5376be1edb4d416d56da11e5397a961aca8ae
+SHA-256: aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223
+
+llama.cpp and ggml
+Copyright (c) 2023-2026 The ggml authors
+License: MIT (LICENSE-llama.cpp.txt)
+Source: https://github.com/ggml-org/llama.cpp/tree/90a6562cd4bdf1b920af4e129f37ca3ef0347684

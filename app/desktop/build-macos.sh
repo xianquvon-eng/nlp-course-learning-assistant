@@ -41,16 +41,13 @@ node "$app_dir/build.cjs" "$web_dir"
 ditto "$web_dir" "$resources/web"
 
 sdk="$(xcrun --sdk macosx --show-sdk-path)"
-frameworks=(-framework AppKit -framework WebKit -framework PDFKit -framework Vision -framework ImageIO)
-if [[ -d "$sdk/System/Library/Frameworks/FoundationModels.framework" ]]; then
-  frameworks+=(-Xlinker -weak_framework -Xlinker FoundationModels)
-fi
+frameworks=(-framework AppKit -framework WebKit -framework PDFKit -framework Vision -framework ImageIO -framework Metal)
 for architecture in arm64 x86_64; do
   xcrun --sdk macosx swiftc -parse-as-library -O \
     -sdk "$sdk" -target "$architecture-apple-macosx13.0" \
     "${frameworks[@]}" -module-name NLPpro \
     "$script_dir/NLPpro.swift" "$script_dir/HomeworkDocument.swift" \
-    "$script_dir/HomeworkModel.swift" "$script_dir/HomeworkBridge.swift" \
+    "$script_dir/HomeworkModel.swift" "$script_dir/EmbeddedInference.swift" "$script_dir/HomeworkBridge.swift" \
     "$script_dir/HomeworkSelfTest.swift" -o "$work_dir/NLPpro-$architecture"
 done
 xcrun lipo -create "$work_dir/NLPpro-arm64" "$work_dir/NLPpro-x86_64" -output "$executable"
@@ -70,6 +67,7 @@ for logical_size in 16 32 128 256 512; do
 done
 iconutil -c icns "$iconset" -o "$resources/NLPpro.icns"
 
+bash "$script_dir/model/prepare.sh" "$bundle/Contents"
 codesign --force --sign - --timestamp=none "$bundle"
 codesign --verify --deep --strict "$bundle"
 

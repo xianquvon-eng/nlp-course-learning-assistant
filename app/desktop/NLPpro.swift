@@ -34,7 +34,15 @@ private final class PracticeWindow: NSObject, NSApplicationDelegate, WKNavigatio
         if selfTest {
             configuration.websiteDataStore = .nonPersistent()
         }
-        let homework = HomeworkBridge(assets: assets)
+        let mode: HomeworkModel.Mode
+        if homeworkTest && CommandLine.arguments.contains("--expect-rules") {
+            mode = .disabled
+        } else if homeworkTest && CommandLine.arguments.contains("--cpu-only") {
+            mode = .cpuOnly
+        } else {
+            mode = .automatic
+        }
+        let homework = HomeworkBridge(assets: assets, mode: mode)
         configuration.userContentController.add(homework, name: "homework")
         let browser = WKWebView(frame: .zero, configuration: configuration)
         homework.attach(to: browser)
@@ -74,6 +82,10 @@ private final class PracticeWindow: NSObject, NSApplicationDelegate, WKNavigatio
         true
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        homework?.clear()
+    }
+
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else {
@@ -102,7 +114,7 @@ private final class PracticeWindow: NSObject, NSApplicationDelegate, WKNavigatio
         if homeworkTest {
             Task {
                 do {
-                    let message = try await HomeworkSelfTest.run(in: webView)
+                    let message = try await HomeworkSelfTest.run(in: webView, bridge: homework)
                     print(message)
                     exit(EXIT_SUCCESS)
                 } catch {

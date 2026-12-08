@@ -56,16 +56,18 @@ final class HomeworkBridge: NSObject, WKScriptMessageHandler {
 
     private let topics: [HomeworkTopic]
     private let sourceHosts: Set<String>
+    private let mode: HomeworkModel.Mode
     private weak var browser: WKWebView?
     private var document: HomeworkDocument?
     private var active: Task<Void, Never>?
     private var revision = UUID()
     private var picker: NSOpenPanel?
 
-    init(assets: URL) {
+    init(assets: URL, mode: HomeworkModel.Mode = .automatic) {
         let catalog = assets.appendingPathComponent("homework-catalog.json")
         let topics = (try? JSONDecoder().decode([HomeworkTopic].self, from: Data(contentsOf: catalog))) ?? []
         self.topics = topics
+        self.mode = mode
         sourceHosts = Set(topics.compactMap { URL(string: $0.sourceURL)?.host })
         super.init()
     }
@@ -85,17 +87,10 @@ final class HomeworkBridge: NSObject, WKScriptMessageHandler {
         case "pick": pickFile()
         case "import": importDropped(body)
         case "status":
-            Task { [weak self] in
-                let provider = await HomeworkModel.detect()
-                self?.reportStatus(provider)
-            }
+            reportStatus(HomeworkModel.detect(mode: mode)?.backend)
         case "recheck":
             if let document { startReading(nil, existing: document) }
-        case "clear":
-            active?.cancel()
-            active = nil
-            revision = UUID()
-            document = nil
+        case "clear": clear()
         default: break
         }
     }
@@ -121,6 +116,13 @@ final class HomeworkBridge: NSObject, WKScriptMessageHandler {
 
     func importFile(_ url: URL) {
         startReading(.file(url))
+    }
+
+    func clear() {
+        active?.cancel()
+        active = nil
+        revision = UUID()
+        document = nil
     }
 
     private func importDropped(_ body: [String: Any]) {
@@ -170,31 +172,31 @@ final class HomeworkBridge: NSObject, WKScriptMessageHandler {
 
     private func analyze(_ document: HomeworkDocument, revision: UUID) async {
         emit(Event(type: "result", engine: "本地规则", document: document, refining: true))
-        let provider = await HomeworkModel.detect()
-        guard !Task.isCancelled, self.revision == revision else { return }
-        reportStatus(provider)
+        let provider = HomeworkModel.detect(mode: mode)
+        reportStatus(provider?.backend)
         guard let provider, !topics.isEmpty else {
             emit(Event(type: "result", engine: "本地规则", document: document, refining: false))
             return
         }
-        emit(Event(type: "progress", message: "正在用本地模型核对题目和知识点…", stage: "matching", name: document.name))
+        emit(Event(type: "progress", message: "正在用内置模型核对题目和知识点…", stage: "matching", name: document.name))
         do {
             let report = try await HomeworkModel.analyze(document, topics: topics, provider: provider)
             guard !Task.isCancelled, self.revision == revision else { return }
-            emit(Event(type: "result", engine: report.questions.isEmpty ? "本地规则" : provider.label,
+            reportStatus(report.backend)
+            emit(Event(type: "result", engine: report.questions.isEmpty ? "本地规则" : report.backend.label,
                        document: document, modelQuestions: report.questions, warnings: report.warnings, refining: false))
         } catch {
             guard !Task.isCancelled, self.revision == revision else { return }
             emit(Event(type: "result", engine: "本地规则", document: document,
-                       warnings: ["本地模型暂时没有返回结果，已保留规则识别。"], refining: false))
+                       warnings: ["内置模型暂时没有返回结果，已保留规则识别。"], refining: false))
         }
     }
 
-    private func reportStatus(_ provider: HomeworkModel.Provider?) {
-        if let provider {
-            emit(Event(type: "status", message: "\(provider.label)已连接", available: true, engine: provider.label))
+    private func reportStatus(_ backend: HomeworkModel.Backend?) {
+        if let backend {
+            emit(Event(type: "status", message: backend.label, available: true, engine: backend.label))
         } else {
-            emit(Event(type: "status", message: "当前使用本地规则。启用设备端模型或启动本地 Qwen 后可重新识别。",
+            emit(Event(type: "status", message: "内置模型暂不可用。当前使用本地规则，可重新安装完整版本恢复模型。",
                        available: false, engine: "本地规则"))
         }
     }

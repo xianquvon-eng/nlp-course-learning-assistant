@@ -43,7 +43,7 @@
     const threshold = (scored[0]?.score ?? 0) * 0.55;
     const anchors = scored.filter(entry => entry.score >= threshold);
     // Prefer the cues actually present when wording identifies a topic explicitly.
-    const selected = anchors.length ? suggested.filter(id => anchors.some(entry => entry.card.id === id)) : suggested;
+    const selected = anchors.length ? suggested.filter(id => scored.some(entry => entry.card.id === id)) : suggested;
     const matches = selected.map(id => ({ ...byTopic.get(id), reason: "本地模型匹配" }));
     for (const { card, hits } of anchors) {
       if (matches.length === 3) break;
@@ -86,8 +86,11 @@
         const heading = isProse && documentHeading.test(value);
         const marker = isProse && !heading ? mark.exec(value) : null;
         const bullet = /^\s{0,3}[-*+]\s+/u.exec(value);
+        const bulletLength = bullet?.[0].length ?? 0;
+        const subpart = isProse ? /^\s*[（(][a-z][)）]\s*/iu.exec(value.slice(bulletLength)) : null;
+        const prefixLength = marker?.[0].length ?? bulletLength + (subpart?.[0].length ?? 0);
         lines.push({ start: match.index + offset, value, heading, marker,
-          bullet: Boolean(bullet), task: isProse && looksLikeTask(value.slice((marker ?? bullet)?.[0].length ?? 0)) });
+          bullet: Boolean(bullet), task: isProse && looksLikeTask(value.slice(prefixLength)) });
       });
       if (fence) insideCode = !insideCode;
     }

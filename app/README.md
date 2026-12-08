@@ -2,11 +2,11 @@
 
 NLPpro 是一个采用原创复古像素视觉的开源 NLP 短题带练 App。首版用四组 Bigram 原题和变式，让学生自己写第一步，遇到错因时有一个可执行的检查，换题后再看能否独立作答。
 
-[下载 macOS 安装包](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/nlppro-v0.2.0)
+[下载 macOS 安装包](https://github.com/xianquvon-eng/nlp-course-learning-assistant/releases/tag/nlppro-v0.3.0)
 
 ## 安装
 
-NLPpro 支持 macOS 13 及以上，安装包包含 Apple 芯片和 Intel 两种架构。打开下载的 `.dmg`，把 `NLPpro.app` 拖进「应用程序」，然后从「应用程序」打开。题库、判题和练习界面都包含在应用内。
+NLPpro 支持 macOS 13 及以上，安装包包含 Apple 芯片和 Intel 两种架构。打开下载的 `.dmg`，把 `NLPpro.app` 拖进「应用程序」，然后从「应用程序」打开。安装包内含大模型权重、推理引擎、题库和练习界面。权重约 1.28 GB。建议预留至少 3 GB，同时存放安装包和已安装的 App。安装后即可离线导入作业和练习。
 
 此版本使用临时签名，尚未经过 Apple 公证。macOS 可能在首次打开时要求确认发布来源。 [Apple 的打开说明](https://support.apple.com/zh-cn/102445)
 
@@ -22,18 +22,17 @@ NLPpro 支持 macOS 13 及以上，安装包包含 Apple 芯片和 Intel 两种�
 
 支持 PDF、DOCX、TXT、Markdown、PNG、JPEG、HEIC 和 TIFF，每份不超过 12 MB。扫描件使用本机文字识别。很长的文件和较模糊的扫描会显示限制或识别提示。作业内容只用于当前会话，移除文件或退出应用会清除本次结果。
 
-### 使用本地模型
+### 使用内置模型
 
-NLPpro 会先用规则给出一版，再在有可用模型时复核题目和知识点。界面显示当前使用的方式。模型提取的题干会与原文核对，知识点只能引用内置卡片。
+导入作业后，工作台先显示规则识别结果，随后用内置的 Qwen3.5-2B（Q4_K_M 量化版）复核题目和匹配的知识卡。模型提取的题干会与原文核对，知识点只从内置卡片中匹配。右侧会显示本次使用的识别方式。
 
-- **Apple 设备端模型**。在支持 Apple Intelligence 的 macOS 26 或以上设备启用 Apple Intelligence，且系统模型就绪后，NLPpro 会自动使用。 [Apple 模型可用条件](https://developer.apple.com/documentation/FoundationModels/generating-content-and-performing-tasks-with-foundation-models)
-- **本地 Qwen**。安装并打开 Ollama，运行 `ollama pull qwen3:4b`。模型就绪后，在 NLPpro 点「用本地模型重新识别」。开发者也可在 `127.0.0.1:8080` 启动 MLX LM，让它从本地权重目录读取模型。 [Ollama 安装说明](https://docs.ollama.com/macos) · [MLX 本地服务](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/SERVER.md)
+NLPpro 根据电脑自动选择推理方式。Apple 芯片优先使用 Metal 加速，无法启用时改用 CPU。Intel Mac 使用 CPU。模型暂时无法完成复核时，工作台保留规则识别结果。
 
-模型权重由系统或本地运行器管理。NLPpro 只调用设备端 API 或上述回环地址。点开知识卡引用时，来源网站会在系统浏览器打开。
+作业文字和模型推理都在当前电脑上处理。点开知识卡的引用时，来源网站会在系统浏览器打开。
 
 ## 从源码运行
 
-在 Mac 上安装 Xcode 或兼容的 macOS 命令行开发工具与 Node.js 22 或更新版本，从仓库根目录运行下列命令。打包脚本将练习文件和通用判题代码嵌入 AppKit 应用，输出 `.app` 和 `.dmg`。
+构建需要 Node.js 22 或更新版本、CMake，以及 Xcode 或兼容的 macOS 命令行开发工具。首次构建会下载固定版本的推理引擎源码和模型权重，并验证校验和。从仓库根目录运行下列命令即可生成 `.app` 和 `.dmg`。
 
 ```sh
 node --test app/practice.test.cjs app/homework.test.cjs
@@ -42,7 +41,7 @@ dist/macos/NLPpro.app/Contents/MacOS/NLPpro --self-test
 dist/macos/NLPpro.app/Contents/MacOS/NLPpro --self-test-homework
 ```
 
-调整界面时可快速预览同一套资源。
+调整界面时可以用浏览器预览 Bigram 带练和文本作业导入。PDF、DOCX、图片文字识别和本地模型可在 macOS App 中验收。
 
 ```sh
 node app/build.cjs dist/nlppro
@@ -54,6 +53,8 @@ HTTP 预览地址为 `http://localhost:8787`。题库在 `practice-bank.js`，�
 ## 许可
 
 NLPpro 的应用源码、题库、原创图标，以及打包用到的 `nlp-course-learning-assistant/assets/answer-equivalence.js` 和 `offline-feedback.js` 按 MIT 许可提供。标题字体是 TakWolf Fusion Pixel 12px 简体中文比例字体的子集，按 SIL Open Font License 1.1 提供。 [MIT 许可文本](LICENSE) · [字体许可](fonts/OFL.txt) · [字体来源](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10)
+
+Qwen3.5-2B 按 Apache 2.0 许可提供，权重来自 Unsloth 的 GGUF 量化版。推理引擎 llama.cpp b13042 按 MIT 许可提供。 [原始模型与许可证](https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc) · [GGUF 量化来源](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/tree/f6d5376be1edb4d416d56da11e5397a961aca8ae) · [llama.cpp 许可证](https://github.com/ggml-org/llama.cpp/blob/b13042/LICENSE)
 
 ## 视觉素材
 
