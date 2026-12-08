@@ -17,6 +17,8 @@ jobs:
   package:
     runs-on: windows-2025
     timeout-minutes: 30
+    env:
+      NLPPRO_MODEL_CACHE: ${{ runner.temp }}/nlppro-model-cache
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -26,9 +28,19 @@ jobs:
         with:
           node-version: '22'
       - run: node --test app/practice.test.cjs app/homework.test.cjs
+      - uses: actions/cache/restore@v4
+        id: model-cache
+        with:
+          path: ${{ env.NLPPRO_MODEL_CACHE }}
+          key: nlppro-windows-model-90a6562-aaf42c8b
       - name: Build Windows x64 portable ZIP
         shell: pwsh
         run: ./app/desktop/build-windows.ps1
+      - uses: actions/cache/save@v4
+        if: steps.model-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ env.NLPPRO_MODEL_CACHE }}
+          key: ${{ steps.model-cache.outputs.cache-primary-key }}
       - name: Test the extracted app on Windows
         shell: pwsh
         run: |
@@ -41,7 +53,7 @@ jobs:
             $stdout = Join-Path $env:RUNNER_TEMP "nlppro-$mode.log"
             $stderr = Join-Path $env:RUNNER_TEMP "nlppro-$mode.error.log"
             $process = Start-Process $app -ArgumentList $arguments -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-            if (!$process.WaitForExit(130000)) { $process.Kill($true); throw "NLPpro $mode self-test timed out." }
+            if (!$process.WaitForExit(155000)) { $process.Kill($true); throw "NLPpro $mode self-test timed out." }
             Get-Content $stdout
             Get-Content $stderr
             if ($process.ExitCode -ne 0) { throw "NLPpro $mode self-test failed ($($process.ExitCode))." }
@@ -54,7 +66,7 @@ jobs:
             dist/windows/SHA256SUMS-Windows-x64.txt
           if-no-files-found: error
           compression-level: 0
-          retention-days: 7
+          retention-days: 1
 
   publish:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_tag != ''

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.Intrinsics.X86;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -16,6 +17,7 @@ static class LocalModel
     const int BatchLimit = 6;
     static readonly string ModelDirectory = Path.Combine(AppContext.BaseDirectory, "model");
     static readonly string Executable = Path.Combine(ModelDirectory, "NLPproInference.exe");
+    static readonly string AvxExecutable = Path.Combine(ModelDirectory, "NLPproInference-avx2.exe");
     static readonly string Weights = Path.Combine(ModelDirectory, "model.gguf");
     static readonly string Grammar = Path.Combine(ModelDirectory, "homework.gbnf");
     static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
@@ -33,7 +35,8 @@ static class LocalModel
 
     public static bool Available => File.Exists(Executable) && File.Exists(Weights) && File.Exists(Grammar);
 
-    public static async Task<ModelReport> Review(Homework document, IReadOnlyList<ModelTopic> topics, CancellationToken token)
+    public static async Task<ModelReport> Review(Homework document, IReadOnlyList<ModelTopic> topics,
+                                                CancellationToken token, bool diagnostics)
     {
         var report = new ModelReport([], []);
         var labels = "ABCDEFGHIJKLM".Zip(topics).ToArray();
@@ -45,7 +48,7 @@ static class LocalModel
         foreach (var batch in batches.Take(BatchLimit))
         {
             token.ThrowIfCancellationRequested();
-            var remaining = TimeSpan.FromSeconds(85) - Stopwatch.GetElapsedTime(started);
+            var remaining = TimeSpan.FromSeconds(105) - Stopwatch.GetElapsedTime(started);
             if (remaining <= TimeSpan.FromSeconds(2))
             {
                 report.Warnings.Add("内置模型已到本次时间上限，其余题面由规则继续整理。");
@@ -55,8 +58,8 @@ static class LocalModel
             string prompt = MakePrompt(batch.Lines, original, knowledge);
             try
             {
-                var maxBatch = TimeSpan.FromSeconds(40);
-                var response = await Request(prompt, remaining < maxBatch ? remaining : maxBatch, token);
+                var maxBatch = TimeSpan.FromSeconds(68);
+                var response = await Request(prompt, remaining < maxBatch ? remaining : maxBatch, token, diagnostics);
                 var selections = response.Questions.Take(15).ToArray();
                 for (int index = 0; index < selections.Length; index++)
                 {
@@ -74,8 +77,9 @@ static class LocalModel
                     report.Questions.Add(new ModelQuestion(batch.Section, excerpt, ids));
                 }
             }
-            catch (Exception) when (!token.IsCancellationRequested)
+            catch (Exception error) when (!token.IsCancellationRequested)
             {
+                if (diagnostics) Console.Error.WriteLine("Embedded inference: " + error);
                 report.Warnings.Add("内置模型未完成部分题面，工作台已保留规则识别结果。");
                 break;
             }
@@ -130,7 +134,10 @@ static class LocalModel
             "<|im_start|>assistant\n<think>\n\n</think>\n\n";
     }
 
-    static async Task<Response> Request(string prompt, TimeSpan limit, CancellationToken token)
+    static bool HasAvx2() =>
+        Avx2.IsSupported && Fma.IsSupported && Bmi2.IsSupported && (X86Base.CpuId(1, 0).Ecx & (1 << 29)) != 0;
+
+    static async Task<Response> Request(string prompt, TimeSpan limit, CancellationToken token, bool diagnostics)
     {
         if (Utf8.GetByteCount(prompt) > ByteLimit) throw new InvalidDataException("Model input is too large.");
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -139,23 +146,26 @@ static class LocalModel
         await Worker.WaitAsync(run);
         try
         {
-            var startup = new ProcessStartInfo(Executable) {
+            var executable = HasAvx2() && File.Exists(AvxExecutable) ? AvxExecutable : Executable;
+            var startup = new ProcessStartInfo(executable) {
                 WorkingDirectory = ModelDirectory,
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
-                StandardInputEncoding = Utf8
+                StandardInputEncoding = Utf8,
+                StandardErrorEncoding = Utf8
             };
             int threads = Math.Clamp(Environment.ProcessorCount / 2, 1, 6);
             foreach (string arg in new[] { "--model", Weights, "--grammar", Grammar, "--backend", "cpu",
                       "--threads", threads.ToString(CultureInfo.InvariantCulture), "--max-tokens", "768" })
                 startup.ArgumentList.Add(arg);
 
+            if (diagnostics) Console.WriteLine($"Starting {Path.GetFileName(executable)}, {threads} threads, {limit.TotalSeconds:F0}s timeout.");
             using var process = Process.Start(startup) ?? throw new IOException("Cannot start NLPproInference.");
             using var cancellation = run.Register(() => Stop(process));
-            var stderr = process.StandardError.BaseStream.CopyToAsync(Stream.Null, run);
+            var stderr = process.StandardError.ReadToEndAsync();
             try
             {
                 await process.StandardInput.WriteAsync(prompt.AsMemory(), run);
@@ -164,7 +174,8 @@ static class LocalModel
                 var json = await ReadOutput(process.StandardOutput.BaseStream, run);
                 await process.WaitForExitAsync(run);
                 run.ThrowIfCancellationRequested();
-                if (process.ExitCode != 0) throw new InvalidDataException("NLPproInference exited without a result.");
+                if (process.ExitCode != 0)
+                    throw new InvalidDataException($"NLPproInference exited with code {process.ExitCode}.");
                 return JsonSerializer.Deserialize<Response>(json, JsonOptions) is { Questions: not null } response
                     ? response : throw new InvalidDataException("Invalid model response.");
             }
@@ -172,8 +183,9 @@ static class LocalModel
             {
                 Stop(process);
                 await process.WaitForExitAsync();
-                try { await stderr; }
-                catch (OperationCanceledException) when (run.IsCancellationRequested) { }
+                string details = await stderr;
+                if (diagnostics && !string.IsNullOrWhiteSpace(details))
+                    Console.Error.WriteLine(details[..Math.Min(details.Length, 4096)]);
             }
         }
         finally { Worker.Release(); }

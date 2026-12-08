@@ -50,17 +50,24 @@ try {
     $cmakeArgs = @(
         "-S", $PSScriptRoot, "-B", $engine, "-A", "x64",
         "-DLLAMA_SOURCE_DIR=$llamaSource", "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
-        "-DGGML_METAL=OFF", "-DGGML_SSE42=ON", "-DGGML_AVX=OFF", "-DGGML_AVX2=OFF",
-        "-DGGML_BMI2=OFF", "-DGGML_FMA=OFF", "-DGGML_F16C=OFF"
+        "-DGGML_METAL=OFF", "-DGGML_SSE42=ON"
     )
-    & $cmake @cmakeArgs
-    if ($LASTEXITCODE) { throw "Windows inference engine configuration failed." }
     $parallel = [Math]::Min(8, [Environment]::ProcessorCount)
-    & $cmake --build $engine --config Release --target NLPproInference --parallel $parallel
-    if ($LASTEXITCODE) { throw "Windows inference engine build failed." }
-
     New-Item -ItemType Directory -Force -Path $resources | Out-Null
-    Copy-Item -LiteralPath "$engine/Release/NLPproInference.exe" -Destination $resources
+
+    # Reuse the same build tree so CPU-independent translation units need only one build.
+    foreach ($variant in @(
+        @{ Name = "NLPproInference.exe"; Avx2 = "OFF" },
+        @{ Name = "NLPproInference-avx2.exe"; Avx2 = "ON" }
+    )) {
+        $avx2 = $variant.Avx2
+        & $cmake @cmakeArgs "-DGGML_AVX=$avx2" "-DGGML_AVX2=$avx2" "-DGGML_BMI2=$avx2" "-DGGML_FMA=$avx2" "-DGGML_F16C=$avx2"
+        if ($LASTEXITCODE) { throw "Windows inference engine configuration failed (AVX2 $avx2)." }
+        & $cmake --build $engine --config Release --target NLPproInference --parallel $parallel
+        if ($LASTEXITCODE) { throw "Windows inference engine build failed (AVX2 $avx2)." }
+        Copy-Item -LiteralPath "$engine/Release/NLPproInference.exe" -Destination (Join-Path $resources $variant.Name)
+    }
+
     Copy-Item -LiteralPath $weights -Destination "$resources/model.gguf"
     Copy-Item -LiteralPath "$PSScriptRoot/homework.gbnf", "$PSScriptRoot/THIRD-PARTY.txt" -Destination $resources
     Copy-Item -LiteralPath "$llamaSource/LICENSE" -Destination "$resources/LICENSE-llama.cpp.txt"

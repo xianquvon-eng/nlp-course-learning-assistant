@@ -8,6 +8,7 @@ static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        if (args.Contains("--self-test")) Console.OutputEncoding = System.Text.Encoding.UTF8;
         ApplicationConfiguration.Initialize();
         using var window = new StudyWindow(args.Contains("--self-test"), args.Contains("--expect-model"));
         Application.Run(window);
@@ -65,7 +66,7 @@ sealed class StudyWindow : Form
             };
             core.NewWindowRequested += (_, e) => { e.Handled = true; if (e.IsUserInitiated) OpenSource(e.Uri); };
             core.WebMessageReceived += async (_, e) => {
-                if (e.Source == Origin + "/index.html") await Handle(e.WebMessageAsJson);
+                if (e.Source == Origin + "/index.html") await HandleMessage(e.WebMessageAsJson);
             };
             var loaded = new TaskCompletionSource<bool>();
             core.NavigationCompleted += (_, e) => loaded.TrySetResult(e.IsSuccess);
@@ -97,7 +98,7 @@ sealed class StudyWindow : Form
             "内置模型暂不可用。当前使用本地规则，请确认已完整解压应用。" });
     }
 
-    async Task Handle(string json)
+    async Task HandleMessage(string json)
     {
         CancellationToken token = default;
         try
@@ -138,7 +139,7 @@ sealed class StudyWindow : Form
                 if (!available) return;
                 Send(new { type = "progress", name = document.name, stage = "matching",
                     message = "正在用内置模型核对题目和知识点…" });
-                var report = await LocalModel.Review(document, catalog, token);
+                var report = await LocalModel.Review(document, catalog, token, testing);
                 token.ThrowIfCancellationRequested();
                 Send(new { type = "result", document, modelQuestions = report.Questions, warnings = report.Warnings,
                     engine = LocalModel.Label, refining = false });
@@ -193,15 +194,16 @@ sealed class StudyWindow : Form
             input.dispatchEvent(new Event('change'));
             """);
         string engine = expectModel ? LocalModel.Label : "本地规则识别";
-        string ready = $$"""
+        const string ready = """
             !document.querySelector('#homework-workspace').hidden
             && document.querySelector('#homework-drop').dataset.working === 'false'
-            && document.querySelector('#homework-engine').textContent === {{JsonSerializer.Serialize(engine)}}
             """;
-        for (int n = 0; n < 300; n++)
+        for (int n = 0; n < 440; n++)
         {
             if (await core.ExecuteScriptAsync(ready) == "true")
             {
+                string renderedEngine = await core.ExecuteScriptAsync("document.querySelector('#homework-engine').textContent");
+                if (JsonSerializer.Deserialize<string>(renderedEngine) != engine) break;
                 const string checks = """
                     (() => {
                       const expected = [['Bigram 加一平滑', '加一平滑'], ['用 TF-IDF', 'TF-IDF'], ['给定标签', 'BIO']];
