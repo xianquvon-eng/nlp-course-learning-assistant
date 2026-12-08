@@ -302,6 +302,22 @@ h1, h2, h3 { line-height: 1.25; }
 
 .count-table :is(th, td) + :is(th, td) { border-left: 1px solid #a1875d; }
 .count-table th[scope="row"] { border-bottom: 0; background: #ecd5a4; }
+.count-table .check-cell {
+  background: #ffe6a5;
+  color: #563813;
+}
+.count-table td.check-cell {
+  box-shadow: inset 0 -4px #9a5d18;
+  font-weight: 700;
+}
+.table-check {
+  margin: -8px 0 18px;
+  padding: 11px 15px;
+  border-left: 4px solid #9a5d18;
+  background: #f8e6bf;
+  color: #513718;
+}
+.table-check strong { display: block; margin-bottom: 2px; }
 .answer-form { display: grid; gap: 8px; }
 .answer-label { color: var(--ink); font-size: 1.02rem; font-weight: 700; }
 .answer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }

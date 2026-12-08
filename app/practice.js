@@ -14,7 +14,7 @@
   function blankAttempt() {
     return {
       input: "", reason: "", submissions: 0, hintsUsed: 0,
-      message: null, status: "idle", branchId: null, offeredHint: null,
+      message: null, status: "idle", branchId: null, lastRetryBranch: null, offeredHint: null,
       hintText: null, shownHints: [], revealed: false, independent: false,
     };
   }
@@ -38,6 +38,7 @@
       ...attempt,
       status: result.status,
       branchId: result.branchId,
+      lastRetryBranch: result.status === "retry" ? result.branchId : null,
       message: result.message,
       offeredHint: result.hint,
     };
@@ -52,6 +53,9 @@
       submissions: Number.isSafeInteger(saved.submissions) ? Math.min(9999, Math.max(0, saved.submissions)) : 0,
       revealed: saved.revealed === true,
     };
+    if (saved.status === "idle" && attempt.submissions && problem.feedback.branches.some(
+      branch => branch.status === "retry" && branch.id === saved.lastRetryBranch
+    )) attempt.lastRetryBranch = saved.lastRetryBranch;
     const validHints = new Set([problem.hint, ...problem.feedback.branches.map(branch => branch.hint).filter(Boolean)]);
     if (Array.isArray(saved.shownHints)) {
       attempt.shownHints = [...new Set(saved.shownHints.filter(hint => validHints.has(hint)))];
@@ -107,9 +111,14 @@
     const { id: problemId, title: promptTitle, context, columns, prompt, inputHint, solution } = problems[index];
     const problem = { id: problemId, title: promptTitle, context, columns, prompt, inputHint };
     const attempt = session.attempts[index];
-    const { offeredHint, shownHints, ...publicAttempt } = attempt;
+    const { offeredHint, shownHints, lastRetryBranch, ...publicAttempt } = attempt;
+    const check = !attempt.revealed && problems[index].tableChecks?.[lastRetryBranch];
+    const tableCheck = check ? {
+      title: check.title, prompt: check.prompt,
+      terms: columns.filter(column => !check.zeroOnly || column.count === 0).map(column => column.term),
+    } : null;
     return {
-      pair, problem, attempt: publicAttempt, canAdvance: canAdvance(attempt),
+      pair, problem, tableCheck, attempt: publicAttempt, canAdvance: canAdvance(attempt),
       canHint: Boolean(nextHint(problems[index], attempt)),
       solution: attempt.revealed ? solution : null, summary: [],
     };

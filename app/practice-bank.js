@@ -13,6 +13,12 @@
     };
   }
 
+  const denominatorChecks = {
+    "seen-only": { zeroOnly: true, title: "检查零计数项", prompt: "原计数为 0 的候选也在表里。加一平滑后，每一项应给分母贡献多少？" },
+    "original-total": { title: "检查更新后的计数", prompt: "从左到右，把每个原计数加一，再合计这一行。" },
+    "one-for-row": { title: "检查加一的次数", prompt: "依次看表里的每个候选。每个候选各加一次，整行一共要加几次？" },
+  };
+
   const bank = [
     {
       id: "denominator",
@@ -21,6 +27,7 @@
       problems: [
         {
           id: "denominator-sort",
+          tableChecks: denominatorChecks,
           title: "每个候选多记一次",
           context: "固定前词为「整理」。表中列出了所有候选后继。用加一平滑估计后继概率。",
           columns: [{ term: "文件", count: 4 }, { term: "笔记", count: 0 }, { term: "桌面", count: 3 }, { term: "录音", count: 1 }],
@@ -37,6 +44,7 @@
         },
         {
           id: "denominator-record",
+          tableChecks: denominatorChecks,
           title: "换一张五项候选表",
           context: "现在固定前词为「记录」。表中仍列出了所有候选后继。继续用加一平滑。",
           columns: [{ term: "时间", count: 2 }, { term: "地点", count: 0 }, { term: "温度", count: 1 }, { term: "坐标", count: 0 }, { term: "备注", count: 3 }],

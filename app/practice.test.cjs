@@ -174,3 +174,21 @@ test("storage restores a gated session and re-derives feedback without trusting 
   assert.deepEqual(restoreSession("condition-row", saved), createSession("condition-row"));
   assert.deepEqual(restoreSession("denominator", { ...saved, version: 0 }), createSession("denominator"));
 });
+
+test("table checks follow the missed evidence as the learner revises an answer", () => {
+  let session = perform(createSession("denominator"), { type: "submit", input: "11" });
+  assert.deepEqual(view(session).tableCheck.terms, ["笔记"]);
+  session = perform(session, { type: "edit", input: "8+" });
+  session = restoreSession("denominator", JSON.parse(JSON.stringify(session)));
+  assert.deepEqual(view(session).tableCheck.terms, ["笔记"]);
+  assert.equal(view(session).canAdvance, false);
+  session = perform(session, { type: "submit", input: "8" });
+  assert.equal(view(session).tableCheck.terms.length, 4);
+  session = perform(session, { type: "submit", input: "12" });
+  assert.equal(view(session).tableCheck, null);
+  session = perform(session, { type: "advance" });
+  assert.equal(view(session).tableCheck, null);
+  session = perform(session, { type: "submit", input: "9" });
+  assert.deepEqual(view(session).tableCheck.terms, ["地点", "坐标"]);
+  assert.equal(view(perform(session, { type: "reveal" })).tableCheck, null);
+});

@@ -16,6 +16,8 @@
     exercise: find("exercise"), problemTitle: find("problem-title"), problemContext: find("problem-context"),
     table: find("count-table"), tableWrap: find("table-wrap"), form: find("answer-form"),
     answerLabel: find("answer-label"), answer: find("answer-input"), inputHint: find("input-hint"),
+    submit: find("submit-answer"), tableCheck: find("table-check"),
+    checkTitle: find("table-check-title"), checkPrompt: find("table-check-prompt"),
     reason: find("reason-input"), reasonSection: find("reason-section"),
     feedback: find("feedback"), hint: find("request-hint"), hintBox: find("hint-box"), hintText: find("hint-text"),
     reveal: find("reveal-solution"), solution: find("solution"), solutionTitle: find("solution-title"),
@@ -117,7 +119,17 @@
     if (elements.answer.value !== attempt.input) elements.answer.value = attempt.input;
     if (elements.reason.value !== attempt.reason) elements.reason.value = attempt.reason;
 
-    elements.feedback.hidden = !attempt.message;
+    const check = view.tableCheck;
+    elements.tableCheck.hidden = !check;
+    elements.checkTitle.textContent = check?.title || "";
+    elements.checkPrompt.textContent = check?.prompt || "";
+    for (const [index, column] of problem.columns.entries()) {
+      const marked = Boolean(check?.terms.includes(column.term));
+      for (const row of elements.table.rows) row.cells[index + 1].classList.toggle("check-cell", marked);
+    }
+    elements.answer.setAttribute("aria-describedby", check ? "input-hint table-check" : "input-hint");
+    elements.submit.textContent = !canAdvance && attempt.submissions ? "再检查一次" : "检查作答";
+    elements.feedback.hidden = !attempt.message || Boolean(check);
     elements.feedback.dataset.status = attempt.status;
     elements.feedback.textContent = attempt.message || "";
     elements.hintBox.hidden = !attempt.hintText;
@@ -181,7 +193,9 @@
     persist();
     const view = render({ focus: action.type === "advance" || action.type === "restart" });
     let announcement = "";
-    if (action.type === "submit") announcement = view.attempt?.message || "";
+    if (action.type === "submit") announcement = view.tableCheck
+      ? `${view.tableCheck.title}。${view.tableCheck.terms.join("、")}。${view.tableCheck.prompt}`
+      : view.attempt?.message || "";
     if (action.type === "hint" && view.attempt?.hintText) announcement = `提示。${view.attempt.hintText}`;
     if (action.type === "reveal" && view.solution) elements.solutionTitle.focus();
     elements.announcement.textContent = announcement;
