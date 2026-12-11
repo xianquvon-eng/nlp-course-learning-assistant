@@ -8,6 +8,8 @@
 
 ![松绿色底上的三组学习贴纸：放大镜读线索、铅笔写第一步、交换卡片练变式](assets/readme-study-stickers.webp)
 
+[查看 CSC5051 课程海报（PDF）](docs/poster/NLP-Course-Learning-Assistant.pdf) · [可编辑的 PowerPoint 版](docs/poster/NLP-Course-Learning-Assistant.pptx)
+
 ## 这个 Skill 为谁解决什么问题？
 
 它面向「看懂了讲解，但做题时不知道下一笔写什么」的 NLP 学生。目标不是一次读完更多解析，而是做到：**能开工 → 独立做一步 → 核对错因 → 换题还能自己开始**。
