@@ -8,7 +8,7 @@
 
 ![松绿色底上的三组学习贴纸：放大镜读线索、铅笔写第一步、交换卡片练变式](assets/readme-study-stickers.webp)
 
-[查看 CSC5051 课程海报（PDF）](docs/poster/NLP-Course-Learning-Assistant.pdf) · [可编辑的 PowerPoint 版](docs/poster/NLP-Course-Learning-Assistant.pptx)
+[查看 CSC5051 课程海报（PDF）](docs/poster/NLP-Course-Learning-Assistant.pdf) · [可编辑的 PowerPoint 版](docs/poster/NLP-Course-Learning-Assistant.pptx) · [英文海报讲稿](docs/poster/English-Poster-Talk.docx)
 
 ## 这个 Skill 为谁解决什么问题？
 
